@@ -1,0 +1,3611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZOREX ERP & SFA Distribution Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --sidebar-w: 262px;
+      --primary: #0EA5E9;
+      --primary-dark: #0284C7;
+      --primary-light: #38BDF8;
+      --primary-soft: #E0F2FE;
+      --primary-grad: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+      --teal: #14B8A6;
+      --mint-bg: #DCFCE7;
+      --mint-text: #15803D;
+      --danger: #EF4444;
+      --danger-soft: #FEE2E2;
+      --warning: #F59E0B;
+      --warning-soft: #FEF3C7;
+      --text-main: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --border: #E2E8F0;
+      --border-soft: #EDF2F7;
+      --shadow-card: 0 2px 14px rgba(15, 23, 42, 0.04);
+      --shadow-hover: 0 10px 26px rgba(14, 165, 233, 0.10);
+      --radius-lg: 18px;
+      --radius-md: 11px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* ANIMATIONS */
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.15); opacity: 0.75; }
+    }
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes truckIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+    @keyframes crateFloat {
+      0%, 100% { transform: translateX(0px); opacity: 0.88; }
+      50% { transform: translateX(7px); opacity: 1; }
+    }
+    @keyframes crateReturn {
+      0%, 100% { transform: translateX(0px); opacity: 0.88; }
+      50% { transform: translateX(-7px); opacity: 1; }
+    }
+    @keyframes conveyorFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes boxDrop {
+      0%, 100% { transform: translateY(0px); opacity: 0.9; }
+      50% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .view-animate { animation: viewFadeIn 0.24s ease-out; }
+    .wheel-spin { transform-box: fill-box; transform-origin: center; animation: wheelSpin 2.4s linear infinite; }
+    .wheel-spin-fast { transform-box: fill-box; transform-origin: center; animation: wheelSpin 0.75s linear infinite; }
+    .truck-body-bob { animation: truckIdle 1.8s ease-in-out infinite; }
+    .crate-move-in { animation: crateFloat 1.6s ease-in-out infinite; }
+    .crate-move-out { animation: crateReturn 1.6s ease-in-out infinite; }
+    .conveyor-dash { stroke-dasharray: 6 6; animation: conveyorFlow 1s linear infinite; }
+    .box-bob { animation: boxDrop 2s ease-in-out infinite; }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.16) 0%, transparent 45%),
+        #F1F5F9;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 38px 36px;
+      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.08);
+      border: 1px solid #E2E8F0;
+      animation: modalPop 0.3s ease-out;
+    }
+    .brand-mark { display: flex; align-items: center; gap: 13px; margin-bottom: 24px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px; background: #0F172A; color: #FFF;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 21px; letter-spacing: -0.5px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+    }
+    .brand-icon span { color: #EF4444; }
+    .login-card h1 { font-size: 23px; font-weight: 800; color: var(--text-main); letter-spacing: -0.4px; }
+    .login-card p.sub { color: var(--text-secondary); font-size: 13.5px; margin-bottom: 22px; margin-top: 3px; }
+
+    .demo-chips { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+    .demo-chip {
+      font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 99px;
+      background: #F8FAFC; border: 1px solid var(--border); color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .demo-chip:hover { border-color: var(--primary); color: var(--primary-dark); background: #F0F9FF; }
+
+    /* FORM ELEMENTS */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 12px; font-size: 13.5px; color: var(--text-muted); pointer-events: none; }
+    .input-suffix-btn {
+      position: absolute; right: 10px; background: none; border: none;
+      font-size: 11.5px; font-weight: 700; color: var(--primary-dark); cursor: pointer; padding: 4px 6px;
+    }
+    .form-control {
+      width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 11px;
+      font-family: inherit; font-size: 13.5px; color: var(--text-main); background: #FFFFFF;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control.has-icon { padding-left: 34px; }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3.5px rgba(14, 165, 233, 0.14); }
+    .form-control[readonly] { background: #F8FAFC; color: var(--text-secondary); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9.5px 16px; border-radius: 11px; font-family: inherit; font-size: 13px;
+      font-weight: 700; border: 1px solid transparent; cursor: pointer;
+      transition: all 0.16s ease; white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary-grad); color: #FFFFFF; box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-soft { background: #E0F2FE; color: #0369A1; border-color: #BAE6FD; }
+    .btn-soft:hover:not(:disabled) { background: #BAE6FD; }
+    .btn-secondary { background: #FFFFFF; border-color: var(--border); color: var(--text-main); }
+    .btn-secondary:hover:not(:disabled) { background: #F8FAFC; border-color: #CBD5E1; }
+    .btn-success { background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: #FECACA; }
+    .btn-sm { padding: 6.5px 12px; font-size: 12px; border-radius: 9px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .btn-block { width: 100%; padding: 11.5px; font-size: 14px; }
+
+    /* FILTER PILLS */
+    .pill-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .filter-pill {
+      padding: 6px 13px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: #FFFFFF; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .filter-pill:hover { border-color: #7DD3FC; color: var(--primary-dark); }
+    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; box-shadow: 0 3px 10px rgba(14, 165, 233, 0.24); }
+
+    /* APP SHELL & SIDEBAR */
+    #app-shell { display: none; min-height: 100vh; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+      background: #FFFFFF; border-right: 1px solid var(--border-soft);
+      display: flex; flex-direction: column; z-index: 40; transition: transform 0.25s ease;
+    }
+    .sidebar-brand {
+      padding: 20px 22px 14px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid #F8FAFC;
+    }
+    .sidebar-brand .logo-text { font-weight: 800; font-size: 18.5px; letter-spacing: -0.4px; display: flex; align-items: center; gap: 10px; }
+    .sidebar-brand .logo-badge {
+      width: 34px; height: 34px; border-radius: 10px; background: #0F172A; color: #FFF;
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .sidebar-brand .logo-badge span { color: #EF4444; }
+
+    .sidebar-scroll { flex: 1; overflow-y: auto; padding: 8px 14px 18px; }
+    .nav-section-label {
+      font-size: 10.5px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.08em;
+      padding: 14px 12px 6px; text-transform: uppercase;
+    }
+    .nav-item-wrap { position: relative; margin-bottom: 4px; }
+    .nav-item-wrap.is-active::before {
+      content: ""; position: absolute; left: -14px; top: 7px; height: 26px; width: 4px;
+      border-radius: 0 4px 4px 0; background: var(--primary);
+    }
+    .nav-main-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 13px; border-radius: 11px; border: none; background: transparent;
+      color: var(--text-secondary); font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; text-align: left;
+    }
+    .nav-main-btn:hover { background: #F1F5F9; color: var(--text-main); }
+    .nav-main-btn.active { background: var(--primary-grad); color: #FFFFFF; font-weight: 700; box-shadow: 0 5px 14px rgba(14, 165, 233, 0.28); }
+    .nav-main-left { display: flex; align-items: center; gap: 10px; }
+    .nav-icon { width: 17px; height: 17px; stroke-width: 2; flex-shrink: 0; }
+    .nav-arrow { width: 14px; height: 14px; transition: transform 0.2s; opacity: 0.75; }
+    .nav-item-wrap.expanded .nav-arrow { transform: rotate(90deg); }
+
+    .nav-sub-list { display: none; padding: 5px 0 6px 14px; margin-left: 14px; border-left: 1.5px solid #E2E8F0; }
+    .nav-item-wrap.expanded .nav-sub-list { display: block; }
+    .nav-sub-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left;
+      background: none; border: none; padding: 6.5px 10px; font-family: inherit; font-size: 12.8px;
+      font-weight: 500; color: var(--text-secondary); border-radius: 8px; cursor: pointer;
+      transition: all 0.12s; margin-bottom: 1px;
+    }
+    .nav-sub-btn:hover { color: var(--primary-dark); background: #F0F9FF; }
+    .nav-sub-btn.active { color: var(--primary-dark); background: #E0F2FE; font-weight: 700; }
+
+    .sidebar-footer {
+      padding: 14px 16px; border-top: 1px solid var(--border-soft); background: #FAFCFF;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .user-mini { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 11px; background: var(--primary-grad); color: #FFFFFF;
+      font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .user-meta { overflow: hidden; }
+    .user-meta .uname { font-size: 13px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta .urole { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+    /* MAIN CONTENT AREA */
+    .main-wrap { margin-left: var(--sidebar-w); padding: 16px 26px 44px; min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30; background: rgba(241, 245, 249, 0.88);
+      backdrop-filter: blur(10px); padding: 10px 0 16px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; margin-bottom: 6px; flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .mobile-menu-btn { display: none; background: #FFF; border: 1px solid var(--border); border-radius: 10px; padding: 7px 11px; cursor: pointer; }
+    .page-title { font-size: 21px; font-weight: 800; color: var(--text-main); letter-spacing: -0.4px; }
+    .page-breadcrumb { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; background: #FFFFFF; border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; animation: pulseGlow 2.2s infinite; }
+    .dot.demo { background: #F59E0B; animation: none; }
+
+    /* CARDS & STAT STRIPS */
+    .card {
+      background: var(--bg-card); border-radius: var(--radius-lg); padding: 20px 22px;
+      box-shadow: var(--shadow-card); border: 1px solid var(--border-soft); margin-bottom: 18px;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .card-title { font-size: 15.5px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+
+    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat-mini {
+      background: #FFFFFF; border: 1px solid var(--border-soft); border-radius: 15px; padding: 14px 16px;
+      box-shadow: var(--shadow-card); display: flex; align-items: center; gap: 12px; transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .stat-mini:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+    .stat-ico { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .stat-ico.blue { background: #E0F2FE; color: #0284C7; }
+    .stat-ico.green { background: #DCFCE7; color: #15803D; }
+    .stat-ico.amber { background: #FEF3C7; color: #B45309; }
+    .stat-ico.purple { background: #EEF2FF; color: #4F46E5; }
+    .stat-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .stat-num { font-size: 17px; font-weight: 800; color: var(--text-main); margin-top: 1px; }
+
+    /* DASHBOARD KPI & CHARTS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+    .kpi-card {
+      background: #FFFFFF; border-radius: var(--radius-lg); padding: 18px 20px;
+      box-shadow: var(--shadow-card); border: 1px solid var(--border-soft); transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--text-secondary); font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+    .kpi-badge-ico { width: 32px; height: 32px; border-radius: 9px; background: #F0F9FF; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--text-main); letter-spacing: -0.6px; margin-bottom: 12px; }
+    .kpi-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .trend-badge { background: var(--mint-bg); color: var(--mint-text); font-weight: 700; font-size: 11.5px; padding: 3px 9px; border-radius: 99px; }
+
+    .dash-mid-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; margin-bottom: 18px; }
+    .dash-bot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    .funnel-wrap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: end; padding-top: 12px; }
+    .funnel-col { text-align: center; }
+    .funnel-lbl { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+    .funnel-num { font-size: 19px; font-weight: 800; color: var(--text-main); margin: 3px 0 10px; }
+    .funnel-bar { width: 100%; border-radius: 12px; background: linear-gradient(180deg, #0EA5E9 0%, #7DD3FC 100%); transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .funnel-pct { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-top: 8px; }
+
+    .rank-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .rank-num { width: 18px; font-size: 12.5px; font-weight: 800; color: var(--text-muted); }
+    .rank-name { width: 145px; font-size: 13px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-track { flex: 1; height: 30px; background: #F1F5F9; border-radius: 99px; position: relative; overflow: hidden; display: flex; align-items: center; }
+    .rank-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #E0F2FE 0%, #7DD3FC 100%); transition: width 0.45s ease; }
+    .rank-val-tag { position: absolute; left: 12px; font-size: 12px; font-weight: 700; color: #0369A1; }
+    .rank-badge-icon { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #FFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; position: absolute; right: 3px; }
+
+    /* TABLES & BADGES */
+    .table-wrap { overflow-x: auto; border-radius: 13px; border: 1px solid var(--border-soft); }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; padding: 12px 14px; font-size: 11.5px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary);
+      background: #F8FAFC; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 12px 14px; font-size: 13.5px; border-bottom: 1px solid #F1F5F9; color: var(--text-main); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #F8FBFF; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3.5px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; }
+    .badge-green { background: #DCFCE7; color: #15803D; }
+    .badge-blue { background: #E0F2FE; color: #0369A1; }
+    .badge-amber { background: #FEF3C7; color: #B45309; }
+    .badge-red { background: #FEE2E2; color: #B91C1C; }
+    .badge-purple { background: #EEF2FF; color: #4338CA; }
+
+    .mini-bar { width: 100%; height: 6px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .mini-bar-fill { height: 100%; border-radius: 99px; background: var(--primary); transition: width 0.25s; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-secondary); }
+    .empty-state .es-ico {
+      width: 54px; height: 54px; border-radius: 16px; background: #F1F5F9; color: var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px;
+    }
+    .empty-state h4 { font-size: 15.5px; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
+    .empty-state p { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+
+    /* ENTITY CARDS */
+    .entity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .entity-card {
+      background: #FFFFFF; border: 1.5px solid var(--border-soft); border-radius: 16px; padding: 18px;
+      box-shadow: var(--shadow-card); transition: all 0.18s; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .entity-card:hover { border-color: #BAE6FD; transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+
+    /* LOGISTICS HERO BANNERS */
+    .loading-layout { display: grid; grid-template-columns: 310px 1fr; gap: 18px; }
+    .veh-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.16s; background: #FFFFFF; }
+    .veh-card:hover { border-color: #7DD3FC; background: #FAFCFF; }
+    .veh-card.selected { border-color: var(--primary); background: #F0F9FF; box-shadow: 0 6px 16px rgba(14, 165, 233, 0.14); }
+
+    .logistics-banner {
+      background: linear-gradient(135deg, #F8FAFC 0%, #E0F2FE 100%);
+      border-radius: 18px; padding: 20px 24px; margin-bottom: 18px; border: 1px solid #BAE6FD;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+    }
+    .logistics-banner.teal { background: linear-gradient(135deg, #F8FAFC 0%, #CCFBF1 100%); border-color: #99F6E4; }
+    .logistics-banner.indigo { background: linear-gradient(135deg, #F8FAFC 0%, #E0E7FF 100%); border-color: #C7D2FE; }
+    .capacity-meter { width: 100%; height: 11px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .capacity-fill { height: 100%; background: var(--primary-grad); transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* POS & RECEIPT PREVIEW */
+    .pos-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+    .pos-item-card { border: 1.5px solid var(--border-soft); border-radius: 13px; padding: 13px; cursor: pointer; background: #FFFFFF; transition: all 0.15s; }
+    .pos-item-card:hover { border-color: var(--primary); background: #F0F9FF; transform: translateY(-1px); }
+    .qty-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #FFFFFF; }
+    .qty-stepper button { width: 25px; height: 27px; border: none; background: #F8FAFC; font-weight: 800; cursor: pointer; color: var(--text-main); }
+    .qty-stepper button:hover { background: #E0F2FE; color: var(--primary-dark); }
+    .qty-stepper input { width: 38px; height: 27px; border: none; text-align: center; font-weight: 700; font-size: 12.5px; }
+
+    .thermal-paper {
+      background: #FFFFFF; border: 1px dashed #94A3B8; border-radius: 8px; padding: 20px 18px;
+      font-family: 'Courier New', Courier, monospace; color: #0F172A; margin: 0 auto;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+    }
+    .thermal-58 { width: 276px; font-size: 11.5px; }
+    .thermal-80 { width: 356px; font-size: 12.5px; }
+    .t-center { text-align: center; }
+    .t-line { border-top: 1px dashed #64748B; margin: 8px 0; }
+    .t-row { display: flex; justify-content: space-between; gap: 6px; margin: 3px 0; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.46); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #FFFFFF; border-radius: 20px; width: 100%; max-width: 580px; max-height: 90vh;
+      overflow-y: auto; padding: 26px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); animation: modalPop 0.18s ease-out;
+    }
+    .modal-box.wide { max-width: 880px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 13px; border-bottom: 1px solid var(--border); }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; background: #0F172A; color: #FFFFFF;
+      padding: 13px 20px; border-radius: 13px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28); z-index: 120; display: none;
+      border-left: 4px solid var(--primary); animation: viewFadeIn 0.2s ease-out;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    @media (max-width: 1140px) {
+      .kpi-grid, .stat-strip { grid-template-columns: repeat(2, 1fr); }
+      .dash-mid-grid, .dash-bot-grid, .loading-layout, .pos-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 20px 0 40px rgba(15, 23, 42, 0.15); }
+      .main-wrap { margin-left: 0; padding: 14px 16px 36px; }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-2, .grid-3, .stat-strip { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">
+        <div class="brand-icon">Z<span>X</span></div>
+        <div>
+          <div style="font-weight:800;font-size:18px;letter-spacing:-0.3px;">ZOREX ERP</div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:500;">Distribution & Van Sales Suite</div>
+        </div>
+      </div>
+      <h1>Sign in to Workspace</h1>
+      <p class="sub">Enter your credentials to manage inventory, routes & van sales.</p>
+
+      <div class="form-group">
+        <label>Username</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="login-user" class="form-control has-icon" value="admin" placeholder="e.g. admin" onkeydown="if(event.key==='Enter') handleLogin()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="login-pass" class="form-control has-icon" value="admin123" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleLogin()" />
+          <button type="button" class="input-suffix-btn" onclick="toggleLoginPwd()">Show</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btn-login" onclick="handleLogin()">Sign In to Dashboard →</button>
+
+      <div class="demo-chips">
+        <span class="demo-chip" onclick="fillDemoLogin('admin','admin123')">👑 Admin</span>
+        <span class="demo-chip" onclick="fillDemoLogin('nuwan','1234')">🚚 Sales Rep</span>
+        <span class="demo-chip" onclick="fillDemoLogin('kasun','1234')">📦 Storekeeper</span>
+      </div>
+
+      <div style="margin-top:18px;padding-top:15px;border-top:1px solid var(--border-soft);">
+        <button class="btn btn-secondary btn-sm btn-block" onclick="toggleApiConfigLogin()">
+          ⚙ Google Sheet API URL Settings
+        </button>
+        <div id="login-api-box" style="display:none;margin-top:12px;background:#F8FAFC;padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div class="form-group">
+            <label>Apps Script Web App URL</label>
+            <input type="text" id="login-api-url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label>Google Sheet ID (Optional override)</label>
+            <input type="text" id="login-sheet-id" class="form-control" placeholder="Leave blank for bound sheet" />
+          </div>
+          <button class="btn btn-primary btn-sm btn-block" onclick="saveLoginApiConfig()">Save API Connection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ERP APPLICATION SHELL -->
+  <div id="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-text">
+          <div class="logo-badge">Z<span>X</span></div>
+          <span>ZOREX ERP</span>
+        </div>
+        <button class="btn btn-secondary btn-sm mobile-menu-btn" onclick="toggleSidebar()">✕</button>
+      </div>
+
+      <div class="sidebar-scroll" id="sidebar-nav"></div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini">
+          <div class="user-avatar" id="sb-avatar">A</div>
+          <div class="user-meta">
+            <div class="uname" id="sb-uname">System Admin</div>
+            <div class="urole" id="sb-urole">Administrator</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" title="Sign Out" onclick="handleLogout()">⎋</button>
+      </div>
+    </aside>
+
+    <main class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div>
+            <div class="page-breadcrumb" id="page-breadcrumb">MAIN / Dashboard</div>
+            <div class="page-title" id="page-title">Dashboard</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div id="topbar-quick-links" class="flex-gap"></div>
+          <div class="status-pill" id="conn-badge">
+            <span class="dot demo" id="conn-dot"></span>
+            <span id="conn-text">Local Demo DB</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="syncFromBackend()">↻ Sync Data</button>
+        </div>
+      </header>
+
+      <div id="view-container"></div>
+    </main>
+  </div>
+
+  <!-- REUSABLE MODAL -->
+  <div class="modal-backdrop" id="app-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="app-modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title" style="font-size:16.5px;font-weight:800;">Modal</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- PRINT AREA -->
+  <div id="print-area" style="display:none;"></div>
+  <div id="toast"></div>
+
+<script>
+/* ============================================================================
+   1. NAVIGATION & PERMISSION TREE
+   ============================================================================ */
+const NAV_TREE = [
+  {
+    section: "MAIN",
+    id: "dashboard",
+    label: "Dashboard",
+    icon: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
+    children: []
+  },
+  {
+    section: "MAIN",
+    id: "external_party",
+    label: "External Party",
+    icon: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    children: [
+      { id: "customers", label: "Customers" },
+      { id: "price_list", label: "Price List" },
+      { id: "invoice_template", label: "Invoice Template" },
+      { id: "product", label: "Product" },
+      { id: "vehicle", label: "Vehicle" },
+      { id: "drivers", label: "Drivers" }
+    ]
+  },
+  {
+    section: "MAIN",
+    id: "sales",
+    label: "Sales",
+    icon: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+    children: [
+      { id: "direct_sale_invoice", label: "Direct Sale Invoice" },
+      { id: "sales_invoice", label: "Sales Invoice" },
+      { id: "physical_stocks", label: "Physical Stocks" },
+      { id: "show_receipts", label: "Show Receipts" }
+    ]
+  },
+  {
+    section: "MAIN",
+    id: "procurement",
+    label: "Procurement",
+    icon: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+    children: [
+      { id: "grn", label: "GRN" }
+    ]
+  },
+  {
+    section: "MAIN",
+    id: "sfa",
+    label: "SFA",
+    icon: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+    children: [
+      { id: "routes", label: "Routes" },
+      { id: "previous_loading", label: "Previous Loading" },
+      { id: "new_loading", label: "New Loading" },
+      { id: "previous_unloading", label: "Previous Unloading" },
+      { id: "new_unloading", label: "New Unloading" }
+    ]
+  },
+  {
+    section: "MAIN",
+    id: "report",
+    label: "Report",
+    icon: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+    children: [
+      { id: "daily_cash_collections", label: "Daily Cash Collections" },
+      { id: "daily_credit_collections", label: "Daily Credit Collections" },
+      { id: "monthly_cash_collections", label: "Monthly Cash Collections" },
+      { id: "monthly_credit_collections", label: "Monthly Credit Collections" },
+      { id: "previous_grn_report", label: "Previous GRN" },
+      { id: "previous_loading_report", label: "Previous Loading" },
+      { id: "previous_unloading_report", label: "Previous Unloading" },
+      { id: "shop_wise_invoice_report", label: "Shop-wise Invoice Report" },
+      { id: "item_wise_invoice_report", label: "Item-wise Invoice Report" },
+      { id: "daily_return_report", label: "Daily Return Report" },
+      { id: "monthly_return_report", label: "Monthly Return Report" },
+      { id: "free_issue_report", label: "Free Issue Report" }
+    ]
+  },
+  {
+    section: "OTHERS",
+    id: "administration",
+    label: "Administration",
+    icon: `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    children: [
+      { id: "user_roles", label: "User Roles" },
+      { id: "database", label: "Database" },
+      { id: "website_restart", label: "Website Restart" },
+      { id: "user_access", label: "User Access" }
+    ]
+  }
+];
+
+const ALL_SUB_TABS = [
+  { id: "dashboard", label: "Dashboard" },
+  ...NAV_TREE.flatMap(m => m.children)
+];
+
+/* ============================================================================
+   2. APPLICATION STATE & SEED DATA
+   ============================================================================ */
+const STORAGE_KEY_CONFIG = "zorex_erp_api_cfg_v1";
+const STORAGE_KEY_DB = "zorex_erp_local_db_v1";
+const STORAGE_KEY_SESSION = "zorex_erp_session_v1";
+
+let API_CFG = JSON.parse(localStorage.getItem(STORAGE_KEY_CONFIG) || '{"apiUrl":"","sheetId":""}');
+let CURRENT_USER = JSON.parse(localStorage.getItem(STORAGE_KEY_SESSION) || "null");
+let ACTIVE_MAIN = "dashboard";
+let ACTIVE_SUB = "dashboard";
+let EXPANDED_MAIN = "dashboard";
+
+function getDefaultRoles() {
+  return [
+    {
+      Role_ID: "ROLE-01", Role_Name: "Administrator", Description: "Full System & Database Access",
+      Permissions_JSON: JSON.stringify({ isAdmin: true, tabs: ["*"], actions: ["view", "add", "edit", "delete", "print"] })
+    },
+    {
+      Role_ID: "ROLE-02", Role_Name: "Sales Rep", Description: "Van Sales & Route Operations",
+      Permissions_JSON: JSON.stringify({
+        isAdmin: false,
+        tabs: ["dashboard", "sales_invoice", "show_receipts", "routes", "previous_loading", "previous_unloading"],
+        actions: ["view", "add", "print"]
+      })
+    },
+    {
+      Role_ID: "ROLE-03", Role_Name: "Stockkeeper", Description: "GRN, Physical Stocks, Loading & Unloading",
+      Permissions_JSON: JSON.stringify({
+        isAdmin: false,
+        tabs: ["dashboard", "product", "physical_stocks", "grn", "previous_loading", "new_loading", "previous_unloading", "new_unloading"],
+        actions: ["view", "add", "edit", "print"]
+      })
+    }
+  ];
+}
+
+function getDefaultDB() {
+  return {
+    Roles_Master: getDefaultRoles(),
+    Users_Roles: [
+      { User_ID: "USR-001", Name: "System Admin", Username: "admin", Password: "admin123", Role_ID: "ROLE-01", Role_Name: "Administrator", Custom_Permissions_JSON: "", Linked_Rep_ID: "", Status: "Active" },
+      { User_ID: "USR-002", Name: "Nuwan Pradeep (Rep)", Username: "nuwan", Password: "1234", Role_ID: "ROLE-02", Role_Name: "Sales Rep", Custom_Permissions_JSON: "", Linked_Rep_ID: "USR-002", Status: "Active" },
+      { User_ID: "USR-003", Name: "Kasun Silva (Store)", Username: "kasun", Password: "1234", Role_ID: "ROLE-03", Role_Name: "Stockkeeper", Custom_Permissions_JSON: "", Linked_Rep_ID: "", Status: "Active" }
+    ],
+    System_Config: [
+      {
+        Config_Key: "INVOICE_TEMPLATE",
+        Config_Value: JSON.stringify({
+          companyName: "ZOREX DISTRIBUTION (PVT) LTD",
+          tagline: "Wholesale & Direct Van Supply",
+          address: "No. 45, Main Street, Colombo",
+          phone: "011-2345678 / 077-1234567",
+          paperWidth: "58mm",
+          showLogo: true,
+          showCustomerBalance: true,
+          footerNote: "Thank you for your business! Goods once sold will not be taken back."
+        })
+      }
+    ],
+    Products: [
+      { Product_ID: "PRD-001", SKU: "SKU-101", Name: "Anchor Full Cream 400g", Category: "Dairy", Unit: "Pkt", Weight_Kg: 0.4, Cost_Price: 980, Wholesale_Price: 1030, Retail_Price: 1080, Current_Stock: 250, Reorder_Level: 30, Status: "Active" },
+      { Product_ID: "PRD-002", SKU: "SKU-102", Name: "Maliban Cream Cracker 190g", Category: "Biscuits", Unit: "Pkt", Weight_Kg: 0.19, Cost_Price: 175, Wholesale_Price: 195, Retail_Price: 210, Current_Stock: 420, Reorder_Level: 50, Status: "Active" },
+      { Product_ID: "PRD-003", SKU: "SKU-103", Name: "Munchee Super Cream Cracker", Category: "Biscuits", Unit: "Pkt", Weight_Kg: 0.2, Cost_Price: 180, Wholesale_Price: 200, Retail_Price: 220, Current_Stock: 310, Reorder_Level: 40, Status: "Active" },
+      { Product_ID: "PRD-004", SKU: "SKU-104", Name: "Kotmale Fresh Milk 1L", Category: "Beverages", Unit: "Box", Weight_Kg: 1.0, Cost_Price: 410, Wholesale_Price: 445, Retail_Price: 480, Current_Stock: 180, Reorder_Level: 25, Status: "Active" },
+      { Product_ID: "PRD-005", SKU: "SKU-105", Name: "Ceylon Tea Gold 200g", Category: "Tea & Coffee", Unit: "Pkt", Weight_Kg: 0.2, Cost_Price: 340, Wholesale_Price: 375, Retail_Price: 410, Current_Stock: 210, Reorder_Level: 30, Status: "Active" }
+    ],
+    Customers: [
+      { Customer_ID: "CUS-001", Shop_Name: "Lanka Super Mart", Owner_Name: "Kasun Perera", Phone: "0771122334", Address: "Kandy Road, Kadawatha", Route_ID: "RT-01", Credit_Limit: 100000, Credit_Balance: 15450, Status: "Active" },
+      { Customer_ID: "CUS-002", Shop_Name: "City Bakers & Stores", Owner_Name: "Nimal Silva", Phone: "0714455667", Address: "Highlevel Rd, Nugegoda", Route_ID: "RT-02", Credit_Limit: 75000, Credit_Balance: 0, Status: "Active" },
+      { Customer_ID: "CUS-003", Shop_Name: "New Star Grocery", Owner_Name: "Chaminda Bandara", Phone: "0768899001", Address: "Negombo Rd, Wattala", Route_ID: "RT-01", Credit_Limit: 50000, Credit_Balance: 8500, Status: "Active" },
+      { Customer_ID: "CUS-004", Shop_Name: "Royal Mini Super", Owner_Name: "Dilshan Fernando", Phone: "0775544332", Address: "Galle Rd, Dehiwala", Route_ID: "RT-02", Credit_Limit: 120000, Credit_Balance: 12000, Status: "Active" }
+    ],
+    Drivers: [
+      { Driver_ID: "DRV-001", Name: "Saman Kumara", Phone: "0779988776", NIC: "881234567V", License_No: "B1234567", Status: "Active" },
+      { Driver_ID: "DRV-002", Name: "Ruwan Jayasinghe", Phone: "0712233445", NIC: "912345678V", License_No: "B7654321", Status: "Active" }
+    ],
+    Vehicles: [
+      { Vehicle_ID: "VEH-001", Vehicle_No: "WP LB-4582", Model: "Isuzu Elf 10.5ft", Max_Capacity_Kg: 1500, Assigned_Driver_ID: "DRV-001", Status: "Available" },
+      { Vehicle_ID: "VEH-002", Vehicle_No: "WP PK-8890", Model: "Toyota Hiace Van", Max_Capacity_Kg: 850, Assigned_Driver_ID: "DRV-002", Status: "Available" }
+    ],
+    Routes: [
+      { Route_ID: "RT-01", Route_Name: "Colombo North - Wattala", Area: "Wattala / Kadawatha", Assigned_Rep_ID: "USR-002", Customer_IDs_JSON: JSON.stringify(["CUS-001", "CUS-003"]), Status: "Active" },
+      { Route_ID: "RT-02", Route_Name: "Colombo South - Nugegoda", Area: "Nugegoda / Dehiwala", Assigned_Rep_ID: "USR-002", Customer_IDs_JSON: JSON.stringify(["CUS-002", "CUS-004"]), Status: "Active" }
+    ],
+    GRN_History: [],
+    Van_Loadings: [],
+    Van_Unloadings: [],
+    Invoices: [],
+    Collections: [],
+    Returns_Log: [],
+    Stock_Ledger: []
+  };
+}
+
+let DB = JSON.parse(localStorage.getItem(STORAGE_KEY_DB) || "null") || getDefaultDB();
+function saveLocalDB() { localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(DB)); }
+
+/* ============================================================================
+   3. HELPERS, PERMISSION RESOLVER & API CLIENT
+   ============================================================================ */
+function fmtRs(val) {
+  return "Rs. " + Number(val || 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function esc(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function genId(prefix) { return prefix + "-" + String(Date.now()).slice(-6); }
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+}
+function safeJSON(str, fallback = []) {
+  try { return typeof str === "string" ? JSON.parse(str || "null") ?? fallback : (str ?? fallback); }
+  catch { return fallback; }
+}
+
+function resolveUserPermissions(userObj) {
+  if (!userObj) return { isAdmin: false, tabs: [], actions: [] };
+  const isPrimaryAdmin =
+    String(userObj.Role_ID || "").toUpperCase() === "ROLE-01" ||
+    String(userObj.Role_Name || "").toLowerCase() === "administrator" ||
+    String(userObj.Username || "").toLowerCase() === "admin";
+
+  if (isPrimaryAdmin) {
+    return { isAdmin: true, tabs: ["*"], actions: ["view", "add", "edit", "delete", "print"] };
+  }
+  if (userObj.Custom_Permissions_JSON && String(userObj.Custom_Permissions_JSON).trim() !== "") {
+    return safeJSON(userObj.Custom_Permissions_JSON, { isAdmin: false, tabs: ["dashboard"], actions: ["view"] });
+  }
+  const role = (DB.Roles_Master || []).find(r => String(r.Role_ID) === String(userObj.Role_ID));
+  if (role && role.Permissions_JSON) {
+    return safeJSON(role.Permissions_JSON, { isAdmin: false, tabs: ["dashboard"], actions: ["view"] });
+  }
+  return userObj.permissions || { isAdmin: false, tabs: ["dashboard"], actions: ["view"] };
+}
+
+function canTab(tabId) {
+  if (!CURRENT_USER) return false;
+  const p = resolveUserPermissions(CURRENT_USER);
+  if (p.isAdmin || (p.tabs && p.tabs.includes("*"))) return true;
+  return (p.tabs || []).includes(tabId);
+}
+function canAction(act) {
+  if (!CURRENT_USER) return false;
+  const p = resolveUserPermissions(CURRENT_USER);
+  if (p.isAdmin || (p.actions && p.actions.includes("*"))) return true;
+  return (p.actions || []).includes(act);
+}
+
+async function apiPost(payload) {
+  if (!API_CFG.apiUrl) return { success: true, offline: true };
+  try {
+    const res = await fetch(API_CFG.apiUrl, {
+      method: "POST",
+      body: JSON.stringify({ ...payload, sheetId: API_CFG.sheetId || "" })
+    });
+    return await res.json();
+  } catch (err) {
+    showToast("Sync Warning: Saved locally (" + err.message + ")");
+    return { success: false, error: err.message };
+  }
+}
+
+async function syncFromBackend() {
+  if (!API_CFG.apiUrl) {
+    updateConnBadge();
+    showToast("Working in Local Demo Mode (Set API URL in Admin -> Database)");
+    renderSidebar();
+    renderView();
+    return;
+  }
+  showToast("Syncing with Google Sheets...");
+  try {
+    const url = `${API_CFG.apiUrl}?action=getBootstrapData&sheetId=${encodeURIComponent(API_CFG.sheetId || "")}`;
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json.success && json.data) {
+      DB = { ...getDefaultDB(), ...json.data };
+      if (!DB.Roles_Master || DB.Roles_Master.length === 0) DB.Roles_Master = getDefaultRoles();
+      saveLocalDB();
+
+      if (CURRENT_USER) {
+        const freshUser = (DB.Users_Roles || []).find(u => String(u.User_ID) === String(CURRENT_USER.User_ID));
+        if (freshUser) CURRENT_USER = { ...CURRENT_USER, ...freshUser };
+        CURRENT_USER.permissions = resolveUserPermissions(CURRENT_USER);
+        localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(CURRENT_USER));
+      }
+
+      updateConnBadge(true);
+      showToast("Synced with Google Sheets!");
+      renderSidebar();
+      renderView();
+    } else {
+      showToast("Sync Error: " + (json.error || "Unknown error"));
+    }
+  } catch (err) {
+    updateConnBadge(false);
+    showToast("Connection failed: " + err.message);
+  }
+}
+
+function updateConnBadge(online) {
+  const dot = document.getElementById("conn-dot");
+  const txt = document.getElementById("conn-text");
+  if (API_CFG.apiUrl && online !== false) {
+    dot.className = "dot";
+    txt.textContent = "Google Sheets Live";
+  } else {
+    dot.className = "dot demo";
+    txt.textContent = API_CFG.apiUrl ? "Offline / Cached" : "Local Demo Mode";
+  }
+}
+
+/* ============================================================================
+   4. AUTHENTICATION & SIDEBAR NAVIGATION
+   ============================================================================ */
+function toggleLoginPwd() {
+  const inp = document.getElementById("login-pass");
+  inp.type = inp.type === "password" ? "text" : "password";
+}
+function fillDemoLogin(u, p) {
+  document.getElementById("login-user").value = u;
+  document.getElementById("login-pass").value = p;
+  showToast(`Filled ${u} credentials — Click Sign In`);
+}
+function toggleApiConfigLogin() {
+  const box = document.getElementById("login-api-box");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+  document.getElementById("login-api-url").value = API_CFG.apiUrl || "";
+  document.getElementById("login-sheet-id").value = API_CFG.sheetId || "";
+}
+function saveLoginApiConfig() {
+  API_CFG.apiUrl = document.getElementById("login-api-url").value.trim();
+  API_CFG.sheetId = extractSheetId(document.getElementById("login-sheet-id").value);
+  localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(API_CFG));
+  showToast("API Configuration Saved!");
+  document.getElementById("login-api-box").style.display = "none";
+}
+
+async function handleLogin() {
+  const uname = document.getElementById("login-user").value.trim().toLowerCase();
+  const pwd = document.getElementById("login-pass").value.trim();
+  if (!uname || !pwd) return showToast("Enter username and password");
+
+  if (API_CFG.apiUrl) {
+    document.getElementById("btn-login").textContent = "Signing in...";
+    const res = await apiPost({ action: "login", username: uname, password: pwd });
+    document.getElementById("btn-login").textContent = "Sign In to Dashboard →";
+    if (res.success && res.user) {
+      CURRENT_USER = res.user;
+      CURRENT_USER.permissions = resolveUserPermissions(CURRENT_USER);
+      localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(CURRENT_USER));
+      enterApp();
+      syncFromBackend();
+      return;
+    } else if (res.error) {
+      return showToast(res.error);
+    }
+  }
+
+  const u = (DB.Users_Roles || []).find(x => String(x.Username).toLowerCase() === uname && String(x.Password) === pwd);
+  if (!u) return showToast("Invalid Username or Password!");
+  if (u.Status !== "Active") return showToast("User account is disabled.");
+
+  CURRENT_USER = {
+    User_ID: u.User_ID, Name: u.Name, Username: u.Username,
+    Role_ID: u.Role_ID, Role_Name: u.Role_Name, Linked_Rep_ID: u.Linked_Rep_ID
+  };
+  CURRENT_USER.permissions = resolveUserPermissions(CURRENT_USER);
+  localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(CURRENT_USER));
+  enterApp();
+}
+
+function handleLogout() {
+  CURRENT_USER = null;
+  localStorage.removeItem(STORAGE_KEY_SESSION);
+  document.getElementById("app-shell").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+}
+
+function renderTopbarQuickLinks() {
+  const box = document.getElementById("topbar-quick-links");
+  if (!box) return;
+  let html = "";
+  if (canTab("direct_sale_invoice")) {
+    html += `<button class="btn btn-soft btn-sm" onclick="selectSubTab('direct_sale_invoice')">⚡ POS Sale</button>`;
+  }
+  if (canTab("new_loading")) {
+    html += `<button class="btn btn-soft btn-sm" onclick="selectSubTab('new_loading')">🚚 Load Van</button>`;
+  }
+  if (canTab("grn")) {
+    html += `<button class="btn btn-soft btn-sm" onclick="selectSubTab('grn');GRN_MODE='new';GRN_DRAFT_ITEMS=[];renderView();">📥 New GRN</button>`;
+  }
+  box.innerHTML = html;
+}
+
+function enterApp() {
+  CURRENT_USER.permissions = resolveUserPermissions(CURRENT_USER);
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("app-shell").style.display = "block";
+  document.getElementById("sb-uname").textContent = CURRENT_USER.Name;
+  document.getElementById("sb-urole").textContent = CURRENT_USER.Role_Name;
+  document.getElementById("sb-avatar").textContent = (CURRENT_USER.Name || "U")[0].toUpperCase();
+  updateConnBadge();
+  renderTopbarQuickLinks();
+
+  if (!canTab(ACTIVE_SUB)) {
+    const firstAllowed = ALL_SUB_TABS.find(t => canTab(t.id));
+    if (firstAllowed) selectSubTab(firstAllowed.id);
+  }
+  renderSidebar();
+  renderView();
+}
+
+function toggleSidebar() { document.getElementById("sidebar").classList.toggle("open"); }
+
+function renderSidebar() {
+  const container = document.getElementById("sidebar-nav");
+  let html = "";
+  let currentSec = "";
+
+  NAV_TREE.forEach(item => {
+    const visibleChildren = item.children.filter(c => canTab(c.id));
+    const canSelf = item.children.length === 0 ? canTab(item.id) : visibleChildren.length > 0;
+    if (!canSelf) return;
+
+    if (item.section !== currentSec) {
+      currentSec = item.section;
+      html += `<div class="nav-section-label">${currentSec}</div>`;
+    }
+
+    const isActiveMain = ACTIVE_MAIN === item.id;
+    const isExpanded = EXPANDED_MAIN === item.id && visibleChildren.length > 0;
+
+    html += `<div class="nav-item-wrap ${isActiveMain ? "is-active" : ""} ${isExpanded ? "expanded" : ""}">
+      <button class="nav-main-btn ${isActiveMain ? "active" : ""}" onclick="onClickMainTab('${item.id}')">
+        <span class="nav-main-left">${item.icon}<span>${item.label}</span></span>
+        ${visibleChildren.length > 0 ? `<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>` : ""}
+      </button>`;
+
+    if (visibleChildren.length > 0) {
+      html += `<div class="nav-sub-list">`;
+      visibleChildren.forEach(sub => {
+        html += `<button class="nav-sub-btn ${ACTIVE_SUB === sub.id ? "active" : ""}" onclick="selectSubTab('${sub.id}')">${sub.label}</button>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function onClickMainTab(mainId) {
+  const node = NAV_TREE.find(n => n.id === mainId);
+  if (!node) return;
+  if (node.children.length === 0) {
+    ACTIVE_MAIN = mainId;
+    ACTIVE_SUB = mainId;
+    EXPANDED_MAIN = mainId;
+    renderSidebar();
+    renderView();
+    if (window.innerWidth <= 820) toggleSidebar();
+  } else {
+    EXPANDED_MAIN = EXPANDED_MAIN === mainId ? "" : mainId;
+    const allowedChildren = node.children.filter(c => canTab(c.id));
+    if (allowedChildren.length > 0 && !allowedChildren.some(c => c.id === ACTIVE_SUB)) {
+      selectSubTab(allowedChildren[0].id);
+    } else {
+      renderSidebar();
+    }
+  }
+}
+
+function selectSubTab(subId) {
+  ACTIVE_SUB = subId;
+  if (subId === "dashboard") {
+    ACTIVE_MAIN = "dashboard";
+    EXPANDED_MAIN = "dashboard";
+  } else {
+    const parent = NAV_TREE.find(m => m.children.some(c => c.id === subId));
+    if (parent) {
+      ACTIVE_MAIN = parent.id;
+      EXPANDED_MAIN = parent.id;
+    }
+  }
+  renderSidebar();
+  renderView();
+  if (window.innerWidth <= 820) document.getElementById("sidebar").classList.remove("open");
+}
+
+function openModal(title, bodyHtml, wide = false) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = bodyHtml;
+  const box = document.getElementById("app-modal-box");
+  box.className = wide ? "modal-box wide" : "modal-box";
+  document.getElementById("app-modal").classList.add("open");
+}
+function closeModal() { document.getElementById("app-modal").classList.remove("open"); }
+
+/* ============================================================================
+   5. MASTER VIEW ROUTER
+   ============================================================================ */
+function renderView(animate = true) {
+  const parent = NAV_TREE.find(m => m.id === ACTIVE_MAIN);
+  const subObj = ALL_SUB_TABS.find(s => s.id === ACTIVE_SUB);
+  document.getElementById("page-breadcrumb").textContent = `${parent ? parent.label : "MAIN"} / ${subObj ? subObj.label : ""}`;
+  document.getElementById("page-title").textContent = subObj ? subObj.label : "Dashboard";
+
+  const el = document.getElementById("view-container");
+  if (animate) {
+    el.classList.remove("view-animate");
+    void el.offsetWidth;
+    el.classList.add("view-animate");
+  }
+
+  if (!canTab(ACTIVE_SUB)) {
+    el.innerHTML = `<div class="card"><div class="empty-state"><div class="es-ico">🔒</div><h4>Access Restricted</h4><p>Your role (${esc(CURRENT_USER.Role_Name)}) does not have permission to view this module.</p></div></div>`;
+    return;
+  }
+
+  switch (ACTIVE_SUB) {
+    case "dashboard": return renderDashboard(el);
+    case "customers": return renderCustomers(el);
+    case "price_list": return renderPriceList(el);
+    case "invoice_template": return renderInvoiceTemplate(el);
+    case "product": return renderProducts(el);
+    case "vehicle": return renderVehicles(el);
+    case "drivers": return renderDrivers(el);
+    case "direct_sale_invoice": return renderDirectSalePOS(el);
+    case "sales_invoice": return renderSalesInvoices(el);
+    case "physical_stocks": return renderPhysicalStocks(el);
+    case "show_receipts": return renderShowReceipts(el);
+    case "grn": return renderGRN(el);
+    case "routes": return renderRoutes(el);
+    case "previous_loading": return renderPreviousLoading(el);
+    case "new_loading": return renderNewLoading(el);
+    case "previous_unloading": return renderPreviousUnloading(el);
+    case "new_unloading": return renderNewUnloading(el);
+    case "user_roles": return renderUserRoles(el);
+    case "database": return renderDatabaseAdmin(el);
+    case "website_restart": return renderWebsiteRestart(el);
+    case "user_access": return renderUserAccess(el);
+    default:
+      if (ACTIVE_MAIN === "report") return renderReportView(el, ACTIVE_SUB);
+  }
+}
+
+/* ============================================================================
+   6. DASHBOARD VIEW
+   ============================================================================ */
+let dashCatPeriod = "all";
+function renderDashboard(el) {
+  const invoices = DB.Invoices || [];
+  const products = DB.Products || [];
+  const collections = DB.Collections || [];
+  const loadings = DB.Van_Loadings || [];
+
+  const prodCostMap = {};
+  const prodCatMap = {};
+  products.forEach(p => {
+    prodCostMap[p.Product_ID] = Number(p.Cost_Price || 0);
+    prodCatMap[p.Product_ID] = p.Category || "General";
+  });
+
+  let totalSales = 0;
+  let totalCost = 0;
+  const catSales = {};
+  const custSales = {};
+  const prodSales = {};
+
+  const now = new Date();
+  invoices.forEach(inv => {
+    const net = Number(inv.Net_Total || 0);
+    totalSales += net;
+    custSales[inv.Customer_Name || "Walk-in"] = (custSales[inv.Customer_Name || "Walk-in"] || 0) + net;
+
+    const invDate = new Date(inv.Date || todayISO());
+    const diffDays = (now - invDate) / (1000 * 3600 * 24);
+    const inCatFilter =
+      dashCatPeriod === "all" ||
+      (dashCatPeriod === "week" && diffDays <= 7) ||
+      (dashCatPeriod === "month" && diffDays <= 31);
+
+    safeJSON(inv.Items_JSON, []).forEach(it => {
+      const qty = Number(it.Qty || 0);
+      const freeQty = Number(it.Free_Qty || 0);
+      const lineTotal = Number(it.Total || 0);
+      totalCost += (qty + freeQty) * (prodCostMap[it.Product_ID] || 0);
+      prodSales[it.Name] = (prodSales[it.Name] || 0) + lineTotal;
+
+      if (inCatFilter) {
+        const cat = prodCatMap[it.Product_ID] || "Other";
+        catSales[cat] = (catSales[cat] || 0) + lineTotal;
+      }
+    });
+  });
+
+  const grossProfit = Math.max(0, totalSales - totalCost);
+  const netProfit = grossProfit;
+  const marginPct = totalSales > 0 ? ((grossProfit / totalSales) * 100).toFixed(2) : "0.00";
+  const totalCollected = collections.reduce((s, c) => s + Number(c.Amount || 0), 0);
+
+  const catEntries = Object.entries(catSales).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  if (catEntries.length === 0) {
+    catEntries.push(["Dairy", 0], ["Biscuits", 0], ["Beverages", 0], ["Tea & Coffee", 0]);
+  }
+  const maxCatVal = Math.max(...catEntries.map(c => c[1]), 1);
+  const arcColors = ["#0EA5E9", "#38BDF8", "#2DD4BF", "#10B981"];
+  const radii = [74, 60, 46, 32];
+
+  let arcsSvg = "";
+  catEntries.forEach(([catName, val], idx) => {
+    const r = radii[idx];
+    const circ = 2 * Math.PI * r;
+    const pct = Math.min(0.82, Math.max(0.18, (val / maxCatVal) * 0.78));
+    const dash = (circ * pct).toFixed(1);
+    arcsSvg += `
+      <circle cx="105" cy="100" r="${r}" fill="none" stroke="#F1F5F9" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="${(circ * 0.75).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(135 105 100)"/>
+      <circle cx="105" cy="100" r="${r}" fill="none" stroke="${arcColors[idx]}" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="${dash} ${circ.toFixed(1)}" transform="rotate(135 105 100)">
+        <title>${esc(catName)}: ${fmtRs(val)}</title>
+      </circle>`;
+  });
+
+  const loadedCount = loadings.reduce((s, l) => s + safeJSON(l.Items_JSON, []).reduce((a, b) => a + Number(b.Qty || 0), 0), 0);
+  const soldUnits = invoices.reduce((s, i) => s + safeJSON(i.Items_JSON, []).reduce((a, b) => a + Number(b.Qty || 0), 0), 0);
+  const funnelStages = [
+    { label: "Loaded Units", val: loadedCount, pct: 100, h: 132 },
+    { label: "Invoices", val: invoices.length, pct: 75, h: 104 },
+    { label: "Units Sold", val: soldUnits, pct: 58, h: 84 },
+    { label: "Collections", val: collections.length, pct: 42, h: 66 },
+    { label: "Settled", val: invoices.filter(i => Number(i.Balance_Due || 0) === 0).length, pct: 32, h: 52 }
+  ];
+
+  const topCust = Object.entries(custSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const maxCust = Math.max(...topCust.map(x => x[1]), 1);
+  const topProd = Object.entries(prodSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const maxProd = Math.max(...topProd.map(x => x[1]), 1);
+
+  el.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top"><span>Profit and Loss</span><span class="kpi-badge-ico">📈</span></div>
+        <div class="kpi-val">${fmtRs(netProfit)}</div>
+        <div class="kpi-foot"><span>Net operational gain</span><span class="trend-badge">↑ +18.4%</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span>Total Gross Profit</span><span class="kpi-badge-ico">💰</span></div>
+        <div class="kpi-val">${fmtRs(grossProfit)}</div>
+        <div class="kpi-foot"><span>Collected: ${fmtRs(totalCollected)}</span><span class="trend-badge">↑ +24.2%</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span>Total Sales</span><span class="kpi-badge-ico">🧾</span></div>
+        <div class="kpi-val">${fmtRs(totalSales)}</div>
+        <div class="kpi-foot"><span>${invoices.length} Total Invoices</span><span class="trend-badge">↑ +14.8%</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span>Gross Profit Margin</span><span class="kpi-badge-ico">🎯</span></div>
+        <div class="kpi-val">${marginPct}%</div>
+        <div class="kpi-foot"><span>Target: 25.00%</span><span class="trend-badge">↑ +4.2%</span></div>
+      </div>
+    </div>
+
+    <div class="dash-mid-grid">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">◔ Sales by Item Category</div>
+          <select class="form-control" style="width:auto;padding:5px 10px;font-size:12px;" onchange="dashCatPeriod=this.value;renderView();">
+            <option value="all" ${dashCatPeriod === "all" ? "selected" : ""}>All Time</option>
+            <option value="month" ${dashCatPeriod === "month" ? "selected" : ""}>Last Month</option>
+            <option value="week" ${dashCatPeriod === "week" ? "selected" : ""}>Last Week</option>
+          </select>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <svg width="210" height="175" viewBox="0 0 210 175">${arcsSvg}</svg>
+          <div class="grid-2" style="width:100%;margin-top:6px;gap:8px 18px;padding:0 10px;">
+            ${catEntries.map(([name, val], i) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                <span style="display:flex;align-items:center;gap:6px;color:var(--text-secondary);font-weight:600;">
+                  <span style="width:10px;height:3.5px;border-radius:2px;background:${arcColors[i]};"></span>${esc(name)}
+                </span>
+                <span style="font-weight:800;">Rs.${Math.round(val).toLocaleString()}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">▽ Van Sales & Collection Pipeline</div>
+          <span class="badge badge-blue">Live Sync</span>
+        </div>
+        <div class="funnel-wrap">
+          ${funnelStages.map(st => `
+            <div class="funnel-col">
+              <div class="funnel-lbl">${st.label}</div>
+              <div class="funnel-num">${st.val}</div>
+              <div class="funnel-bar" style="height:${st.h}px;"></div>
+              <div class="funnel-pct">${st.pct}%</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-bot-grid">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">▤ Top 5 Customers</div>
+          <span style="font-size:12px;color:var(--text-muted);font-weight:600;">By Revenue</span>
+        </div>
+        ${topCust.length === 0 ? `<div class="empty-state" style="padding:20px;"><p style="margin:0;">No customer sales recorded yet.</p></div>` : topCust.map(([name, val], idx) => {
+          const w = Math.max(36, Math.round((val / maxCust) * 100));
+          return `
+            <div class="rank-row">
+              <div class="rank-num">${idx + 1}</div>
+              <div class="rank-name" title="${esc(name)}">${esc(name)}</div>
+              <div class="rank-track">
+                <div class="rank-fill" style="width:${w}%;"></div>
+                <span class="rank-val-tag">• ${fmtRs(val)}</span>
+                <span class="rank-badge-icon">${esc(name[0] || "C")}</span>
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">▤ Top 5 Products</div>
+          <span style="font-size:12px;color:var(--text-muted);font-weight:600;">By Sales Value</span>
+        </div>
+        ${topProd.length === 0 ? `<div class="empty-state" style="padding:20px;"><p style="margin:0;">No product sales recorded yet.</p></div>` : topProd.map(([name, val], idx) => {
+          const w = Math.max(36, Math.round((val / maxProd) * 100));
+          return `
+            <div class="rank-row">
+              <div class="rank-num">${idx + 1}</div>
+              <div class="rank-name" title="${esc(name)}">${esc(name)}</div>
+              <div class="rank-track">
+                <div class="rank-fill" style="width:${w}%;"></div>
+                <span class="rank-val-tag">• ${fmtRs(val)}</span>
+                <span class="rank-badge-icon">${idx + 1}</span>
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   7. EXTERNAL PARTY
+   ============================================================================ */
+let CUST_ROUTE_FILTER = "ALL";
+function renderCustomers(el) {
+  const allList = DB.Customers || [];
+  const routes = DB.Routes || [];
+  const list = CUST_ROUTE_FILTER === "ALL" ? allList : allList.filter(c => c.Route_ID === CUST_ROUTE_FILTER);
+  const totalCredit = allList.reduce((s, c) => s + Number(c.Credit_Balance || 0), 0);
+  const totalLimit = allList.reduce((s, c) => s + Number(c.Credit_Limit || 0), 0);
+
+  el.innerHTML = `
+    <div class="stat-strip">
+      <div class="stat-mini"><div class="stat-ico blue">🏪</div><div><div class="stat-lbl">Total Registered Shops</div><div class="stat-num">${allList.length} Shops</div></div></div>
+      <div class="stat-mini"><div class="stat-ico amber">💳</div><div><div class="stat-lbl">Total Credit Receivable</div><div class="stat-num">${fmtRs(totalCredit)}</div></div></div>
+      <div class="stat-mini"><div class="stat-ico purple">🛡️</div><div><div class="stat-lbl">Total Credit Limit</div><div class="stat-num">${fmtRs(totalLimit)}</div></div></div>
+      <div class="stat-mini"><div class="stat-ico green">✅</div><div><div class="stat-lbl">Zero-Due Shops</div><div class="stat-num">${allList.filter(c => Number(c.Credit_Balance || 0) === 0).length} Shops</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Customers Directory (${list.length})</div>
+        <div class="flex-gap">
+          <select class="form-control" style="width:180px;" onchange="CUST_ROUTE_FILTER=this.value;renderView();">
+            <option value="ALL">All Routes</option>
+            ${routes.map(r => `<option value="${esc(r.Route_ID)}" ${CUST_ROUTE_FILTER === r.Route_ID ? "selected" : ""}>${esc(r.Route_Name)}</option>`).join("")}
+          </select>
+          <div class="input-wrap">
+            <span class="input-icon">🔍</span>
+            <input type="text" id="cust-search" class="form-control has-icon" style="width:220px;" placeholder="Search shop or phone..." oninput="filterTable('cust-table', this.value)" />
+          </div>
+          ${canAction("add") ? `<button class="btn btn-primary" onclick="openCustomerModal()">+ Add Customer</button>` : ""}
+        </div>
+      </div>
+
+      ${list.length === 0 ? `<div class="empty-state"><div class="es-ico">🏪</div><h4>No Customers Found</h4><p>Add your retail shops to assign them to delivery routes.</p>${canAction("add") ? `<button class="btn btn-primary" onclick="openCustomerModal()">+ Add First Customer</button>` : ""}</div>` : `
+      <div class="table-wrap">
+        <table id="cust-table">
+          <thead>
+            <tr><th>Shop Details</th><th>Owner & Phone</th><th>Address</th><th>Route</th><th>Credit Usage</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            ${list.map(c => {
+              const bal = Number(c.Credit_Balance || 0);
+              const lim = Math.max(1, Number(c.Credit_Limit || 0));
+              const pct = Math.min(100, Math.round((bal / lim) * 100));
+              return `
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:10px;background:#E0F2FE;color:#0369A1;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${esc((c.Shop_Name || "S")[0])}</div>
+                    <div>
+                      <b>${esc(c.Shop_Name)}</b>
+                      <div style="font-size:11.5px;color:var(--text-muted);">${esc(c.Customer_ID)}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><div><b>${esc(c.Owner_Name || "-")}</b></div><div style="font-size:12px;color:var(--text-secondary);">📞 ${esc(c.Phone || "-")}</div></td>
+                <td>${esc(c.Address || "-")}</td>
+                <td><span class="badge badge-blue">${esc(c.Route_ID || "Unassigned")}</span></td>
+                <td style="min-width:170px;">
+                  <div class="flex-between" style="font-size:12px;">
+                    <span style="font-weight:700;color:${bal > 0 ? "#B45309" : "#15803D"};">${fmtRs(bal)}</span>
+                    <span style="color:var(--text-muted);">/ ${Number(c.Credit_Limit || 0).toLocaleString()}</span>
+                  </div>
+                  <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%;background:${pct > 80 ? "#EF4444" : "#0EA5E9"};"></div></div>
+                </td>
+                <td>
+                  <div class="flex-gap">
+                    ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openCustomerModal('${esc(c.Customer_ID)}')">Edit</button>` : ""}
+                    ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Customers','Customer_ID','${esc(c.Customer_ID)}')">Delete</button>` : ""}
+                  </div>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`}
+    </div>
+  `;
+}
+
+function openCustomerModal(id = "") {
+  const c = (DB.Customers || []).find(x => x.Customer_ID === id) || {
+    Customer_ID: genId("CUS"), Shop_Name: "", Owner_Name: "", Phone: "", Address: "", Route_ID: "", Credit_Limit: 50000, Credit_Balance: 0, Status: "Active"
+  };
+  const routeOpts = (DB.Routes || []).map(r => `<option value="${esc(r.Route_ID)}" ${c.Route_ID === r.Route_ID ? "selected" : ""}>${esc(r.Route_Name)}</option>`).join("");
+  openModal(id ? "Edit Customer" : "Add New Customer", `
+    <div class="grid-2">
+      <div class="form-group"><label>Customer ID</label><input id="f-cid" class="form-control" value="${esc(c.Customer_ID)}" readonly /></div>
+      <div class="form-group"><label>Assigned Route</label><select id="f-croute" class="form-control"><option value="">-- Select Route --</option>${routeOpts}</select></div>
+      <div class="form-group"><label>Shop Name *</label><input id="f-cshop" class="form-control" value="${esc(c.Shop_Name)}" placeholder="e.g. Lanka Super Mart" /></div>
+      <div class="form-group"><label>Owner Name</label><input id="f-cowner" class="form-control" value="${esc(c.Owner_Name)}" placeholder="e.g. Kasun Perera" /></div>
+      <div class="form-group"><label>Phone</label><input id="f-cphone" class="form-control" value="${esc(c.Phone)}" placeholder="077XXXXXXX" /></div>
+      <div class="form-group"><label>Credit Limit (Rs.)</label><input type="number" id="f-climit" class="form-control" value="${c.Credit_Limit}" /></div>
+    </div>
+    <div class="form-group"><label>Address</label><input id="f-caddr" class="form-control" value="${esc(c.Address)}" placeholder="Street, Town" /></div>
+    <div style="text-align:right;margin-top:16px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">✓ Save Customer</button>
+    </div>
+  `);
+}
+
+async function saveCustomer() {
+  const shop = document.getElementById("f-cshop").value.trim();
+  if (!shop) return showToast("Shop Name is required");
+  const cid = document.getElementById("f-cid").value;
+  const existing = (DB.Customers || []).find(x => x.Customer_ID === cid);
+  const rec = {
+    Customer_ID: cid,
+    Shop_Name: shop,
+    Owner_Name: document.getElementById("f-cowner").value.trim(),
+    Phone: document.getElementById("f-cphone").value.trim(),
+    Address: document.getElementById("f-caddr").value.trim(),
+    Route_ID: document.getElementById("f-croute").value,
+    Credit_Limit: Number(document.getElementById("f-climit").value || 0),
+    Credit_Balance: existing ? existing.Credit_Balance : 0,
+    Status: "Active"
+  };
+  upsertLocal("Customers", "Customer_ID", rec);
+  await apiPost({ action: "saveRecord", tab: "Customers", record: rec });
+  closeModal();
+  renderView();
+  showToast("Customer Saved!");
+}
+
+let PL_CAT_FILTER = "ALL";
+function renderPriceList(el) {
+  const allProds = DB.Products || [];
+  const cats = ["ALL", ...new Set(allProds.map(p => p.Category || "General"))];
+  const prods = PL_CAT_FILTER === "ALL" ? allProds : allProds.filter(p => (p.Category || "General") === PL_CAT_FILTER);
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Master Price List & Margin Calculator</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Edit prices directly in the grid and click Save All to update POS & Van Apps.</div>
+        </div>
+        <div class="flex-gap">
+          <div class="input-wrap">
+            <span class="input-icon">🔍</span>
+            <input type="text" class="form-control has-icon" style="width:200px;" placeholder="Filter product..." oninput="filterTable('pl-table', this.value)" />
+          </div>
+          ${canAction("edit") ? `<button class="btn btn-primary" onclick="saveBulkPrices()">💾 Save All Price Changes</button>` : ""}
+        </div>
+      </div>
+
+      <div class="pill-bar" style="margin-bottom:14px;">
+        ${cats.map(c => `<button class="filter-pill ${PL_CAT_FILTER === c ? "active" : ""}" onclick="PL_CAT_FILTER='${esc(c)}';renderView();">${esc(c)}</button>`).join("")}
+      </div>
+
+      <div class="table-wrap">
+        <table id="pl-table">
+          <thead>
+            <tr><th>SKU</th><th>Product Name</th><th>Category</th><th>Cost Price (Rs.)</th><th>Wholesale / Rep (Rs.)</th><th>Retail / POS (Rs.)</th><th>Wholesale Margin</th></tr>
+          </thead>
+          <tbody>
+            ${prods.map(p => {
+              const cost = Number(p.Cost_Price || 0);
+              const whole = Number(p.Wholesale_Price || 0);
+              const margin = whole > 0 ? (((whole - cost) / whole) * 100).toFixed(1) : "0.0";
+              return `
+              <tr>
+                <td><b>${esc(p.SKU)}</b></td>
+                <td><b>${esc(p.Name)}</b></td>
+                <td><span class="badge badge-blue">${esc(p.Category)}</span></td>
+                <td><input type="number" class="form-control pl-cost" data-id="${esc(p.Product_ID)}" value="${p.Cost_Price}" style="width:125px;" oninput="updatePlMarginRow('${esc(p.Product_ID)}')" /></td>
+                <td><input type="number" class="form-control pl-whole" data-id="${esc(p.Product_ID)}" value="${p.Wholesale_Price}" style="width:125px;" oninput="updatePlMarginRow('${esc(p.Product_ID)}')" /></td>
+                <td><input type="number" class="form-control pl-retail" data-id="${esc(p.Product_ID)}" value="${p.Retail_Price}" style="width:125px;" /></td>
+                <td><span id="pl-m-${esc(p.Product_ID)}" class="badge ${whole - cost >= 0 ? "badge-green" : "badge-red"}">+${fmtRs(whole - cost)} (${margin}%)</span></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updatePlMarginRow(pid) {
+  const cost = Number(document.querySelector(`.pl-cost[data-id="${pid}"]`)?.value || 0);
+  const whole = Number(document.querySelector(`.pl-whole[data-id="${pid}"]`)?.value || 0);
+  const margin = whole > 0 ? (((whole - cost) / whole) * 100).toFixed(1) : "0.0";
+  const badge = document.getElementById(`pl-m-${pid}`);
+  if (badge) {
+    badge.className = `badge ${whole - cost >= 0 ? "badge-green" : "badge-red"}`;
+    badge.textContent = `${whole - cost >= 0 ? "+" : ""}${fmtRs(whole - cost)} (${margin}%)`;
+  }
+}
+
+async function saveBulkPrices() {
+  const updates = [];
+  document.querySelectorAll(".pl-cost").forEach(inp => {
+    const pid = inp.dataset.id;
+    const cost = Number(inp.value || 0);
+    const whole = Number(document.querySelector(`.pl-whole[data-id="${pid}"]`).value || 0);
+    const retail = Number(document.querySelector(`.pl-retail[data-id="${pid}"]`).value || 0);
+    const p = DB.Products.find(x => x.Product_ID === pid);
+    if (p) {
+      p.Cost_Price = cost; p.Wholesale_Price = whole; p.Retail_Price = retail;
+      updates.push({ Product_ID: pid, Cost_Price: cost, Wholesale_Price: whole, Retail_Price: retail });
+    }
+  });
+  saveLocalDB();
+  await apiPost({ action: "bulkUpdatePrices", updates });
+  showToast("Price List Updated & Synced!");
+}
+
+function getInvoiceTemplate() {
+  const row = (DB.System_Config || []).find(c => c.Config_Key === "INVOICE_TEMPLATE");
+  return row ? safeJSON(row.Config_Value, {}) : {
+    companyName: "ZOREX DISTRIBUTION", tagline: "Van Sales & Supply", address: "Colombo", phone: "011-2345678",
+    paperWidth: "58mm", showLogo: true, showCustomerBalance: true, footerNote: "Thank you!"
+  };
+}
+
+function renderInvoiceTemplate(el) {
+  const tpl = getInvoiceTemplate();
+  el.innerHTML = `
+    <div class="pos-grid">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">🖨 Bluetooth Thermal Receipt Designer</div>
+          <span class="badge badge-blue">Auto-Syncs to Van App</span>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Company / Header Name</label><input id="tpl-comp" class="form-control" value="${esc(tpl.companyName || "")}" oninput="updateTplPreview()" /></div>
+          <div class="form-group"><label>Tagline</label><input id="tpl-tag" class="form-control" value="${esc(tpl.tagline || "")}" oninput="updateTplPreview()" /></div>
+          <div class="form-group"><label>Address</label><input id="tpl-addr" class="form-control" value="${esc(tpl.address || "")}" oninput="updateTplPreview()" /></div>
+          <div class="form-group"><label>Hotline / Phone</label><input id="tpl-phone" class="form-control" value="${esc(tpl.phone || "")}" oninput="updateTplPreview()" /></div>
+          <div class="form-group">
+            <label>Thermal Paper Size</label>
+            <select id="tpl-width" class="form-control" onchange="updateTplPreview()">
+              <option value="58mm" ${tpl.paperWidth === "58mm" ? "selected" : ""}>58mm (Mobile Bluetooth Printer)</option>
+              <option value="80mm" ${tpl.paperWidth === "80mm" ? "selected" : ""}>80mm (POS Counter Printer)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Show Customer Credit Balance</label>
+            <select id="tpl-bal" class="form-control" onchange="updateTplPreview()">
+              <option value="true" ${tpl.showCustomerBalance ? "selected" : ""}>Yes - Print Balance Due</option>
+              <option value="false" ${!tpl.showCustomerBalance ? "selected" : ""}>No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Footer Note</label><textarea id="tpl-foot" class="form-control" rows="2" oninput="updateTplPreview()">${esc(tpl.footerNote || "")}</textarea></div>
+        <div class="flex-gap" style="margin-top:8px;">
+          ${canAction("edit") ? `<button class="btn btn-primary" onclick="saveInvoiceTemplate()">💾 Save Template</button>` : ""}
+          <button class="btn btn-secondary" onclick="printThermalSample()">🖨 Test Print</button>
+        </div>
+      </div>
+
+      <div class="card" style="background:#F8FAFC;margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">Live Thermal Paper Preview</div>
+          <span class="badge badge-purple" id="tpl-size-tag">${esc(tpl.paperWidth || "58mm")}</span>
+        </div>
+        <div id="tpl-preview-box" style="padding:10px 0;"></div>
+      </div>
+    </div>
+  `;
+  updateTplPreview();
+}
+
+function buildThermalHTML(tpl, sampleInv) {
+  const cls = tpl.paperWidth === "80mm" ? "thermal-paper thermal-80" : "thermal-paper thermal-58";
+  const items = safeJSON(sampleInv.Items_JSON, []);
+  return `
+    <div class="${cls}">
+      <div class="t-center">
+        <div style="font-weight:900;font-size:15px;">${esc(tpl.companyName || "ZOREX")}</div>
+        ${tpl.tagline ? `<div>${esc(tpl.tagline)}</div>` : ""}
+        <div>${esc(tpl.address || "")}</div>
+        <div>Tel: ${esc(tpl.phone || "")}</div>
+      </div>
+      <div class="t-line"></div>
+      <div class="t-row"><span>Inv: ${esc(sampleInv.Invoice_ID)}</span><span>${esc(sampleInv.Date)}</span></div>
+      <div class="t-row"><span>Shop: ${esc(sampleInv.Customer_Name)}</span><span>${esc(sampleInv.Payment_Type)}</span></div>
+      <div class="t-line"></div>
+      <div class="t-row" style="font-weight:bold;"><span>Item</span><span>Qty x Price = Total</span></div>
+      <div class="t-line"></div>
+      ${items.map(it => `
+        <div style="margin:4px 0;">
+          <div>${esc(it.Name)}</div>
+          <div class="t-row">
+            <span>${it.Qty} ${it.Free_Qty ? `(+${it.Free_Qty} Free)` : ""} x ${Number(it.Price).toFixed(2)}</span>
+            <b>${Number(it.Total).toFixed(2)}</b>
+          </div>
+        </div>
+      `).join("")}
+      <div class="t-line"></div>
+      <div class="t-row"><span>Sub Total:</span><span>${Number(sampleInv.Sub_Total).toFixed(2)}</span></div>
+      <div class="t-row"><span>Discount:</span><span>${Number(sampleInv.Discount || 0).toFixed(2)}</span></div>
+      <div class="t-row" style="font-weight:900;font-size:13.5px;"><span>NET TOTAL:</span><span>Rs. ${Number(sampleInv.Net_Total).toFixed(2)}</span></div>
+      <div class="t-row"><span>Paid:</span><span>${Number(sampleInv.Paid_Amount).toFixed(2)}</span></div>
+      ${tpl.showCustomerBalance ? `<div class="t-row"><span>Balance Due:</span><span>${Number(sampleInv.Balance_Due).toFixed(2)}</span></div>` : ""}
+      <div class="t-line"></div>
+      <div class="t-center" style="font-size:11px;">${esc(tpl.footerNote || "")}</div>
+    </div>
+  `;
+}
+
+function updateTplPreview() {
+  const w = document.getElementById("tpl-width").value;
+  if (document.getElementById("tpl-size-tag")) document.getElementById("tpl-size-tag").textContent = w;
+  const tpl = {
+    companyName: document.getElementById("tpl-comp").value,
+    tagline: document.getElementById("tpl-tag").value,
+    address: document.getElementById("tpl-addr").value,
+    phone: document.getElementById("tpl-phone").value,
+    paperWidth: w,
+    showCustomerBalance: document.getElementById("tpl-bal").value === "true",
+    footerNote: document.getElementById("tpl-foot").value
+  };
+  const sample = (DB.Invoices && DB.Invoices[0]) || {
+    Invoice_ID: "INV-2001", Date: todayISO(), Customer_Name: "Lanka Super Mart", Payment_Type: "Cash",
+    Items_JSON: [{ Name: "Anchor 400g", Qty: 5, Free_Qty: 1, Price: 1030, Total: 5150 }],
+    Sub_Total: 5150, Discount: 0, Net_Total: 5150, Paid_Amount: 5150, Balance_Due: 0
+  };
+  document.getElementById("tpl-preview-box").innerHTML = buildThermalHTML(tpl, sample);
+}
+
+async function saveInvoiceTemplate() {
+  const tpl = {
+    companyName: document.getElementById("tpl-comp").value.trim(),
+    tagline: document.getElementById("tpl-tag").value.trim(),
+    address: document.getElementById("tpl-addr").value.trim(),
+    phone: document.getElementById("tpl-phone").value.trim(),
+    paperWidth: document.getElementById("tpl-width").value,
+    showLogo: true,
+    showCustomerBalance: document.getElementById("tpl-bal").value === "true",
+    footerNote: document.getElementById("tpl-foot").value.trim()
+  };
+  const rec = { Config_Key: "INVOICE_TEMPLATE", Config_Value: JSON.stringify(tpl), Updated_At: new Date().toISOString() };
+  upsertLocal("System_Config", "Config_Key", rec);
+  await apiPost({ action: "saveRecord", tab: "System_Config", record: rec });
+  showToast("Bluetooth Receipt Template Saved!");
+}
+
+function printThermalSample() { triggerPrint(document.getElementById("tpl-preview-box").innerHTML); }
+
+let PROD_CAT_FILTER = "ALL";
+function renderProducts(el) {
+  const allList = DB.Products || [];
+  const cats = ["ALL", ...new Set(allList.map(p => p.Category || "General"))];
+  const list = PROD_CAT_FILTER === "ALL" ? allList : allList.filter(p => (p.Category || "General") === PROD_CAT_FILTER);
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Products Master (${list.length})</div>
+        <div class="flex-gap">
+          <div class="input-wrap">
+            <span class="input-icon">🔍</span>
+            <input type="text" class="form-control has-icon" style="width:220px;" placeholder="Search SKU or name..." oninput="filterTable('prod-table', this.value)" />
+          </div>
+          ${canAction("add") ? `<button class="btn btn-primary" onclick="openProductModal()">+ Add Product</button>` : ""}
+        </div>
+      </div>
+
+      <div class="pill-bar" style="margin-bottom:14px;">
+        ${cats.map(c => `<button class="filter-pill ${PROD_CAT_FILTER === c ? "active" : ""}" onclick="PROD_CAT_FILTER='${esc(c)}';renderView();">${esc(c)}</button>`).join("")}
+      </div>
+
+      <div class="table-wrap">
+        <table id="prod-table">
+          <thead>
+            <tr><th>Product & SKU</th><th>Category</th><th>Weight</th><th>Cost</th><th>Wholesale</th><th>Retail</th><th>Warehouse Stock</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            ${list.map(p => {
+              const stk = Number(p.Current_Stock || 0);
+              const low = stk <= Number(p.Reorder_Level || 20);
+              return `
+              <tr>
+                <td>
+                  <b>${esc(p.Name)}</b>
+                  <div style="font-size:11.5px;color:var(--text-muted);">${esc(p.SKU)} • ${esc(p.Product_ID)}</div>
+                </td>
+                <td><span class="badge badge-blue">${esc(p.Category)}</span></td>
+                <td>${p.Weight_Kg} kg</td>
+                <td>${fmtRs(p.Cost_Price)}</td>
+                <td><b>${fmtRs(p.Wholesale_Price)}</b></td>
+                <td>${fmtRs(p.Retail_Price)}</td>
+                <td><span class="badge ${low ? "badge-red" : "badge-green"}">${stk} ${esc(p.Unit)}</span></td>
+                <td>
+                  <div class="flex-gap">
+                    ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openProductModal('${esc(p.Product_ID)}')">Edit</button>` : ""}
+                    ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Products','Product_ID','${esc(p.Product_ID)}')">Delete</button>` : ""}
+                  </div>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openProductModal(id = "") {
+  const p = (DB.Products || []).find(x => x.Product_ID === id) || {
+    Product_ID: genId("PRD"), SKU: "SKU-" + String(Date.now()).slice(-3), Name: "", Category: "Dairy",
+    Unit: "Pkt", Weight_Kg: 0.5, Cost_Price: 0, Wholesale_Price: 0, Retail_Price: 0, Current_Stock: 0, Reorder_Level: 20, Status: "Active"
+  };
+  openModal(id ? "Edit Product" : "Add New Product", `
+    <div class="grid-2">
+      <div class="form-group"><label>Product ID</label><input id="p-id" class="form-control" value="${esc(p.Product_ID)}" readonly /></div>
+      <div class="form-group"><label>SKU Code</label><input id="p-sku" class="form-control" value="${esc(p.SKU)}" /></div>
+      <div class="form-group"><label>Product Name *</label><input id="p-name" class="form-control" value="${esc(p.Name)}" placeholder="e.g. Anchor 400g" /></div>
+      <div class="form-group"><label>Category</label><input id="p-cat" class="form-control" value="${esc(p.Category)}" /></div>
+      <div class="form-group"><label>Unit</label><input id="p-unit" class="form-control" value="${esc(p.Unit)}" /></div>
+      <div class="form-group"><label>Unit Weight (Kg)</label><input type="number" step="0.01" id="p-wt" class="form-control" value="${p.Weight_Kg}" /></div>
+      <div class="form-group"><label>Cost Price (Rs.)</label><input type="number" id="p-cost" class="form-control" value="${p.Cost_Price}" /></div>
+      <div class="form-group"><label>Wholesale / Rep Price (Rs.)</label><input type="number" id="p-whole" class="form-control" value="${p.Wholesale_Price}" /></div>
+      <div class="form-group"><label>Retail / POS Price (Rs.)</label><input type="number" id="p-retail" class="form-control" value="${p.Retail_Price}" /></div>
+      <div class="form-group"><label>Opening / Current Stock</label><input type="number" id="p-stock" class="form-control" value="${p.Current_Stock}" /></div>
+    </div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct()">✓ Save Product</button>
+    </div>
+  `);
+}
+
+async function saveProduct() {
+  const name = document.getElementById("p-name").value.trim();
+  if (!name) return showToast("Product Name is required");
+  const rec = {
+    Product_ID: document.getElementById("p-id").value,
+    SKU: document.getElementById("p-sku").value.trim(),
+    Name: name,
+    Category: document.getElementById("p-cat").value.trim() || "General",
+    Unit: document.getElementById("p-unit").value.trim() || "Pkt",
+    Weight_Kg: Number(document.getElementById("p-wt").value || 0),
+    Cost_Price: Number(document.getElementById("p-cost").value || 0),
+    Wholesale_Price: Number(document.getElementById("p-whole").value || 0),
+    Retail_Price: Number(document.getElementById("p-retail").value || 0),
+    Current_Stock: Number(document.getElementById("p-stock").value || 0),
+    Reorder_Level: 20,
+    Status: "Active"
+  };
+  upsertLocal("Products", "Product_ID", rec);
+  await apiPost({ action: "saveRecord", tab: "Products", record: rec });
+  closeModal();
+  renderView();
+  showToast("Product Saved!");
+}
+
+function renderVehicles(el) {
+  const list = DB.Vehicles || [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Fleet Vehicles (${list.length})</div>
+        ${canAction("add") ? `<button class="btn btn-primary" onclick="openVehicleModal()">+ Add Vehicle</button>` : ""}
+      </div>
+      <div class="entity-grid">
+        ${list.map(v => {
+          const drv = (DB.Drivers || []).find(d => d.Driver_ID === v.Assigned_Driver_ID);
+          return `
+            <div class="entity-card">
+              <div>
+                <div class="flex-between" style="margin-bottom:10px;">
+                  <span style="width:42px;height:42px;border-radius:12px;background:#E0F2FE;color:#0284C7;display:flex;align-items:center;justify-content:center;font-size:20px;">🚚</span>
+                  <span class="badge ${v.Status === "Available" ? "badge-green" : "badge-amber"}">● ${esc(v.Status)}</span>
+                </div>
+                <div style="font-size:17px;font-weight:800;">${esc(v.Vehicle_No)}</div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">${esc(v.Model)} • ${esc(v.Vehicle_ID)}</div>
+                <div style="background:#F8FAFC;padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:14px;">
+                  <div class="flex-between" style="margin-bottom:4px;"><span style="color:var(--text-muted);">Max Capacity:</span><b>${v.Max_Capacity_Kg} Kg</b></div>
+                  <div class="flex-between"><span style="color:var(--text-muted);">Default Driver:</span><b>${drv ? esc(drv.Name) : "Unassigned"}</b></div>
+                </div>
+              </div>
+              <div class="flex-gap" style="justify-content:flex-end;">
+                ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openVehicleModal('${esc(v.Vehicle_ID)}')">Edit</button>` : ""}
+                ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Vehicles','Vehicle_ID','${esc(v.Vehicle_ID)}')">Delete</button>` : ""}
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function openVehicleModal(id = "") {
+  const v = (DB.Vehicles || []).find(x => x.Vehicle_ID === id) || {
+    Vehicle_ID: genId("VEH"), Vehicle_No: "", Model: "", Max_Capacity_Kg: 1000, Assigned_Driver_ID: "", Status: "Available"
+  };
+  const drvOpts = (DB.Drivers || []).map(d => `<option value="${esc(d.Driver_ID)}" ${v.Assigned_Driver_ID === d.Driver_ID ? "selected" : ""}>${esc(d.Name)}</option>`).join("");
+  openModal(id ? "Edit Vehicle" : "Add Vehicle", `
+    <div class="grid-2">
+      <div class="form-group"><label>Vehicle ID</label><input id="v-id" class="form-control" value="${esc(v.Vehicle_ID)}" readonly /></div>
+      <div class="form-group"><label>Vehicle Number *</label><input id="v-no" class="form-control" value="${esc(v.Vehicle_No)}" placeholder="e.g. WP LB-4582" /></div>
+      <div class="form-group"><label>Model / Type</label><input id="v-mod" class="form-control" value="${esc(v.Model)}" placeholder="e.g. Isuzu Elf" /></div>
+      <div class="form-group"><label>Max Load Capacity (Kg)</label><input type="number" id="v-cap" class="form-control" value="${v.Max_Capacity_Kg}" /></div>
+      <div class="form-group"><label>Default Driver</label><select id="v-drv" class="form-control"><option value="">-- None --</option>${drvOpts}</select></div>
+      <div class="form-group"><label>Status</label><select id="v-stat" class="form-control"><option ${v.Status==="Available"?"selected":""}>Available</option><option ${v.Status==="Maintenance"?"selected":""}>Maintenance</option></select></div>
+    </div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVehicle()">✓ Save Vehicle</button>
+    </div>
+  `);
+}
+
+async function saveVehicle() {
+  const no = document.getElementById("v-no").value.trim();
+  if (!no) return showToast("Vehicle Number is required");
+  const rec = {
+    Vehicle_ID: document.getElementById("v-id").value,
+    Vehicle_No: no,
+    Model: document.getElementById("v-mod").value.trim(),
+    Max_Capacity_Kg: Number(document.getElementById("v-cap").value || 1000),
+    Assigned_Driver_ID: document.getElementById("v-drv").value,
+    Status: document.getElementById("v-stat").value
+  };
+  upsertLocal("Vehicles", "Vehicle_ID", rec);
+  await apiPost({ action: "saveRecord", tab: "Vehicles", record: rec });
+  closeModal();
+  renderView();
+  showToast("Vehicle Saved!");
+}
+
+function renderDrivers(el) {
+  const list = DB.Drivers || [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Drivers Registry (${list.length})</div>
+        ${canAction("add") ? `<button class="btn btn-primary" onclick="openDriverModal()">+ Add Driver</button>` : ""}
+      </div>
+      <div class="entity-grid">
+        ${list.map(d => `
+          <div class="entity-card">
+            <div>
+              <div class="flex-between" style="margin-bottom:10px;">
+                <div style="width:42px;height:42px;border-radius:12px;background:var(--primary-grad);color:#FFF;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;">${esc((d.Name || "D")[0])}</div>
+                <span class="badge ${d.Status === "Active" ? "badge-green" : "badge-red"}">${esc(d.Status)}</span>
+              </div>
+              <div style="font-size:16px;font-weight:800;">${esc(d.Name)}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">${esc(d.Driver_ID)} • 📞 ${esc(d.Phone || "-")}</div>
+              <div style="background:#F8FAFC;padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:14px;">
+                <div class="flex-between" style="margin-bottom:4px;"><span style="color:var(--text-muted);">NIC No:</span><b>${esc(d.NIC || "-")}</b></div>
+                <div class="flex-between"><span style="color:var(--text-muted);">License No:</span><span class="badge badge-blue">${esc(d.License_No || "-")}</span></div>
+              </div>
+            </div>
+            <div class="flex-gap" style="justify-content:flex-end;">
+              ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openDriverModal('${esc(d.Driver_ID)}')">Edit</button>` : ""}
+              ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Drivers','Driver_ID','${esc(d.Driver_ID)}')">Delete</button>` : ""}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function openDriverModal(id = "") {
+  const d = (DB.Drivers || []).find(x => x.Driver_ID === id) || {
+    Driver_ID: genId("DRV"), Name: "", Phone: "", NIC: "", License_No: "", Status: "Active"
+  };
+  openModal(id ? "Edit Driver" : "Add New Driver", `
+    <div class="grid-2">
+      <div class="form-group"><label>Driver ID</label><input id="d-id" class="form-control" value="${esc(d.Driver_ID)}" readonly /></div>
+      <div class="form-group"><label>Full Name *</label><input id="d-name" class="form-control" value="${esc(d.Name)}" /></div>
+      <div class="form-group"><label>Phone</label><input id="d-phone" class="form-control" value="${esc(d.Phone)}" /></div>
+      <div class="form-group"><label>NIC Number</label><input id="d-nic" class="form-control" value="${esc(d.NIC)}" /></div>
+      <div class="form-group"><label>Driving License No</label><input id="d-lic" class="form-control" value="${esc(d.License_No)}" /></div>
+      <div class="form-group"><label>Status</label><select id="d-stat" class="form-control"><option ${d.Status==="Active"?"selected":""}>Active</option><option ${d.Status==="Inactive"?"selected":""}>Inactive</option></select></div>
+    </div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDriver()">✓ Save Driver</button>
+    </div>
+  `);
+}
+
+async function saveDriver() {
+  const name = document.getElementById("d-name").value.trim();
+  if (!name) return showToast("Driver Name is required");
+  const rec = {
+    Driver_ID: document.getElementById("d-id").value,
+    Name: name,
+    Phone: document.getElementById("d-phone").value.trim(),
+    NIC: document.getElementById("d-nic").value.trim(),
+    License_No: document.getElementById("d-lic").value.trim(),
+    Status: document.getElementById("d-stat").value
+  };
+  upsertLocal("Drivers", "Driver_ID", rec);
+  await apiPost({ action: "saveRecord", tab: "Drivers", record: rec });
+  closeModal();
+  renderView();
+  showToast("Driver Saved!");
+}
+
+/* ============================================================================
+   8. SALES MODULE
+   ============================================================================ */
+let POS_CART = [];
+let POS_CAT_FILTER = "ALL";
+
+function renderDirectSalePOS(el) {
+  const allProds = DB.Products || [];
+  const cats = ["ALL", ...new Set(allProds.map(p => p.Category || "General"))];
+  const prods = POS_CAT_FILTER === "ALL" ? allProds : allProds.filter(p => (p.Category || "General") === POS_CAT_FILTER);
+  const custs = DB.Customers || [];
+
+  el.innerHTML = `
+    <div class="pos-grid">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">⚡ Direct Sale POS Terminal</div>
+          <div class="input-wrap">
+            <span class="input-icon">🔍</span>
+            <input type="text" class="form-control has-icon" style="width:200px;" placeholder="Search SKU or item..." oninput="filterPosItems(this.value)" />
+          </div>
+        </div>
+        <div class="pill-bar" style="margin-bottom:12px;">
+          ${cats.map(c => `<button class="filter-pill ${POS_CAT_FILTER === c ? "active" : ""}" onclick="POS_CAT_FILTER='${esc(c)}';renderView(false);">${esc(c)}</button>`).join("")}
+        </div>
+        <div id="pos-prod-grid" class="grid-2" style="max-height:470px;overflow-y:auto;padding-right:4px;">
+          ${prods.map(p => `
+            <div class="pos-item-card" data-search="${esc((p.Name + " " + p.SKU).toLowerCase())}" onclick="addToPosCart('${esc(p.Product_ID)}')">
+              <div class="flex-between">
+                <span class="badge badge-blue">${esc(p.SKU)}</span>
+                <span style="font-size:11.5px;font-weight:700;color:${Number(p.Current_Stock) > 0 ? "#15803D" : "#EF4444"};">Stock: ${p.Current_Stock}</span>
+              </div>
+              <div style="font-weight:700;margin:7px 0 3px;font-size:13.5px;">${esc(p.Name)}</div>
+              <div class="flex-between">
+                <span style="font-size:14px;font-weight:800;color:var(--primary-dark);">${fmtRs(p.Retail_Price)}</span>
+                <span style="font-size:11px;font-weight:700;color:var(--primary);">+ Add</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">🧾 Current Bill (${POS_CART.length})</div>
+          <button class="btn btn-secondary btn-sm" onclick="POS_CART=[];renderPosCart();">Clear Bill</button>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Customer</label>
+            <select id="pos-cust" class="form-control">
+              <option value="WALK-IN">Walk-in Customer</option>
+              ${custs.map(c => `<option value="${esc(c.Customer_ID)}">${esc(c.Shop_Name)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Payment Type</label>
+            <select id="pos-paytype" class="form-control" onchange="recalcPosTotals()">
+              <option value="Cash">💵 Cash Sale</option>
+              <option value="Credit">💳 Credit Sale</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="max-height:240px;overflow-y:auto;margin-bottom:14px;">
+          <table>
+            <thead><tr><th>Item</th><th>Qty</th><th>Free</th><th>Total</th><th></th></tr></thead>
+            <tbody id="pos-cart-body"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group"><label>Discount (Rs.)</label><input type="number" id="pos-disc" class="form-control" value="0" oninput="recalcPosTotals()" /></div>
+          <div class="form-group"><label>Paid Amount (Rs.)</label><input type="number" id="pos-paid" class="form-control" value="0" oninput="updatePosBalancePreview()" /></div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#F8FAFC,#E0F2FE);border:1px solid #BAE6FD;padding:14px;border-radius:12px;margin-bottom:14px;">
+          <div class="flex-between" style="font-size:13px;"><span>Sub Total:</span><b id="pos-sub">Rs. 0.00</b></div>
+          <div class="flex-between" style="font-size:17px;margin-top:4px;"><span>Net Payable:</span><b style="color:var(--primary-dark);" id="pos-net">Rs. 0.00</b></div>
+          <div class="flex-between" style="font-size:12.5px;margin-top:4px;color:var(--text-secondary);"><span>Balance Due:</span><b id="pos-bal-due">Rs. 0.00</b></div>
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="submitDirectSale()">✓ Complete Sale & Print Receipt</button>
+      </div>
+    </div>
+  `;
+  renderPosCart();
+}
+
+function filterPosItems(q) {
+  const term = q.toLowerCase();
+  document.querySelectorAll(".pos-item-card").forEach(c => {
+    c.style.display = c.dataset.search.includes(term) ? "block" : "none";
+  });
+}
+
+function addToPosCart(pid) {
+  const prod = DB.Products.find(p => p.Product_ID === pid);
+  if (!prod || Number(prod.Current_Stock) <= 0) return showToast("Out of warehouse stock!");
+  const existing = POS_CART.find(x => x.Product_ID === pid);
+  if (existing) {
+    if (existing.Qty + 1 > Number(prod.Current_Stock)) return showToast("Exceeds available stock!");
+    existing.Qty += 1;
+  } else {
+    POS_CART.push({ Product_ID: pid, Name: prod.Name, Price: Number(prod.Retail_Price), Qty: 1, Free_Qty: 0 });
+  }
+  renderPosCart();
+}
+
+function stepPosQty(idx, delta) {
+  const item = POS_CART[idx];
+  if (!item) return;
+  const prod = DB.Products.find(p => p.Product_ID === item.Product_ID);
+  const max = prod ? Number(prod.Current_Stock) : 9999;
+  const next = item.Qty + delta;
+  if (next <= 0) POS_CART.splice(idx, 1);
+  else if (next > max) return showToast("Exceeds available stock!");
+  else item.Qty = next;
+  renderPosCart();
+}
+
+function renderPosCart() {
+  const tbody = document.getElementById("pos-cart-body");
+  if (!tbody) return;
+  if (POS_CART.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:22px;">Click any product on the left to add to bill</td></tr>`;
+    recalcPosTotals();
+    return;
+  }
+  tbody.innerHTML = POS_CART.map((it, idx) => `
+    <tr>
+      <td style="font-size:12.5px;"><b>${esc(it.Name)}</b><br><span style="color:var(--text-muted);">${fmtRs(it.Price)}</span></td>
+      <td>
+        <div class="qty-stepper">
+          <button type="button" onclick="stepPosQty(${idx}, -1)">−</button>
+          <input type="number" min="1" value="${it.Qty}" onchange="POS_CART[${idx}].Qty=Math.max(1,Number(this.value||1));renderPosCart();" />
+          <button type="button" onclick="stepPosQty(${idx}, 1)">+</button>
+        </div>
+      </td>
+      <td><input type="number" min="0" value="${it.Free_Qty}" style="width:48px;padding:4px;text-align:center;" class="form-control" onchange="POS_CART[${idx}].Free_Qty=Math.max(0,Number(this.value||0));renderPosCart();" /></td>
+      <td><b>${(it.Qty * it.Price).toFixed(0)}</b></td>
+      <td><button class="btn btn-danger btn-xs" onclick="POS_CART.splice(${idx},1);renderPosCart();">✕</button></td>
+    </tr>
+  `).join("");
+  recalcPosTotals();
+}
+
+function recalcPosTotals() {
+  const sub = POS_CART.reduce((s, x) => s + x.Qty * x.Price, 0);
+  const disc = Number(document.getElementById("pos-disc")?.value || 0);
+  const net = Math.max(0, sub - disc);
+  if (document.getElementById("pos-sub")) document.getElementById("pos-sub").textContent = fmtRs(sub);
+  if (document.getElementById("pos-net")) document.getElementById("pos-net").textContent = fmtRs(net);
+  if (document.getElementById("pos-paid")) {
+    document.getElementById("pos-paid").value = document.getElementById("pos-paytype")?.value === "Cash" ? net : 0;
+  }
+  updatePosBalancePreview();
+}
+
+function updatePosBalancePreview() {
+  const sub = POS_CART.reduce((s, x) => s + x.Qty * x.Price, 0);
+  const disc = Number(document.getElementById("pos-disc")?.value || 0);
+  const net = Math.max(0, sub - disc);
+  const paid = Number(document.getElementById("pos-paid")?.value || 0);
+  const due = Math.max(0, net - paid);
+  const el = document.getElementById("pos-bal-due");
+  if (el) {
+    el.textContent = fmtRs(due);
+    el.style.color = due > 0 ? "#B91C1C" : "#15803D";
+  }
+}
+
+async function submitDirectSale() {
+  if (POS_CART.length === 0) return showToast("Add at least one item to bill");
+  const custId = document.getElementById("pos-cust").value;
+  const custObj = DB.Customers.find(c => c.Customer_ID === custId);
+  const sub = POS_CART.reduce((s, x) => s + x.Qty * x.Price, 0);
+  const disc = Number(document.getElementById("pos-disc").value || 0);
+  const net = Math.max(0, sub - disc);
+  const payType = document.getElementById("pos-paytype").value;
+  const paid = Number(document.getElementById("pos-paid").value || 0);
+  const bal = Math.max(0, net - paid);
+
+  const items = POS_CART.map(x => ({ ...x, Total: x.Qty * x.Price }));
+  const inv = {
+    Invoice_ID: genId("INV"),
+    Type: "Direct",
+    Loading_ID: "",
+    Date: todayISO(),
+    Rep_ID: CURRENT_USER.Username,
+    Route_ID: "",
+    Customer_ID: custId,
+    Customer_Name: custObj ? custObj.Shop_Name : "Walk-in Customer",
+    Items_JSON: JSON.stringify(items),
+    Items: items,
+    Sub_Total: sub,
+    Discount: disc,
+    Net_Total: net,
+    Payment_Type: payType,
+    Paid_Amount: paid,
+    Balance_Due: bal
+  };
+
+  items.forEach(it => {
+    const p = DB.Products.find(x => x.Product_ID === it.Product_ID);
+    if (p) p.Current_Stock = Math.max(0, Number(p.Current_Stock) - (it.Qty + it.Free_Qty));
+  });
+  DB.Invoices.unshift(inv);
+  if (paid > 0) {
+    DB.Collections.unshift({
+      Collection_ID: genId("COL"), Date: todayISO(), Invoice_ID: inv.Invoice_ID,
+      Customer_ID: custId, Customer_Name: inv.Customer_Name, Rep_ID: CURRENT_USER.Username, Amount: paid, Method: "Cash", Notes: "Direct POS Cash"
+    });
+  }
+  if (bal > 0 && custObj) custObj.Credit_Balance = Number(custObj.Credit_Balance || 0) + bal;
+  saveLocalDB();
+
+  await apiPost({ action: "createInvoice", invoice: inv });
+  POS_CART = [];
+  showToast("Direct Sale Completed!");
+  triggerPrint(buildThermalHTML(getInvoiceTemplate(), inv));
+  renderView();
+}
+
+let INV_STATUS_FILTER = "ALL";
+function renderSalesInvoices(el) {
+  const all = DB.Invoices || [];
+  const totalNet = all.reduce((s, i) => s + Number(i.Net_Total || 0), 0);
+  const totalPaid = all.reduce((s, i) => s + Number(i.Paid_Amount || 0), 0);
+  const totalDue = all.reduce((s, i) => s + Number(i.Balance_Due || 0), 0);
+
+  const list = all.filter(i => {
+    if (INV_STATUS_FILTER === "DUE") return Number(i.Balance_Due || 0) > 0;
+    if (INV_STATUS_FILTER === "PAID") return Number(i.Balance_Due || 0) === 0;
+    if (INV_STATUS_FILTER === "VAN") return i.Type === "Van_Sale";
+    return true;
+  });
+
+  el.innerHTML = `
+    <div class="stat-strip">
+      <div class="stat-mini"><div class="stat-ico blue">🧾</div><div><div class="stat-lbl">Total Invoices</div><div class="stat-num">${all.length} Bills</div></div></div>
+      <div class="stat-mini"><div class="stat-ico purple">💵</div><div><div class="stat-lbl">Total Billed Amount</div><div class="stat-num">${fmtRs(totalNet)}</div></div></div>
+      <div class="stat-mini"><div class="stat-ico green">✅</div><div><div class="stat-lbl">Total Collected</div><div class="stat-num">${fmtRs(totalPaid)}</div></div></div>
+      <div class="stat-mini"><div class="stat-ico amber">⏳</div><div><div class="stat-lbl">Pending Credit Due</div><div class="stat-num">${fmtRs(totalDue)}</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="pill-bar">
+          <button class="filter-pill ${INV_STATUS_FILTER === "ALL" ? "active" : ""}" onclick="INV_STATUS_FILTER='ALL';renderView();">All (${all.length})</button>
+          <button class="filter-pill ${INV_STATUS_FILTER === "DUE" ? "active" : ""}" onclick="INV_STATUS_FILTER='DUE';renderView();">Credit Due (${all.filter(x => Number(x.Balance_Due || 0) > 0).length})</button>
+          <button class="filter-pill ${INV_STATUS_FILTER === "PAID" ? "active" : ""}" onclick="INV_STATUS_FILTER='PAID';renderView();">Settled</button>
+          <button class="filter-pill ${INV_STATUS_FILTER === "VAN" ? "active" : ""}" onclick="INV_STATUS_FILTER='VAN';renderView();">Van Sales</button>
+        </div>
+        <div class="input-wrap">
+          <span class="input-icon">🔍</span>
+          <input type="text" class="form-control has-icon" style="width:230px;" placeholder="Search invoice, shop, rep..." oninput="filterTable('inv-table', this.value)" />
+        </div>
+      </div>
+
+      ${list.length === 0 ? `<div class="empty-state"><div class="es-ico">🧾</div><h4>No Invoices Found</h4><p>Invoices from Direct POS and Van Sales Reps will appear here.</p></div>` : `
+      <div class="table-wrap">
+        <table id="inv-table">
+          <thead>
+            <tr><th>Invoice ID</th><th>Date</th><th>Source</th><th>Rep</th><th>Shop / Customer</th><th>Net Total</th><th>Paid</th><th>Balance Due</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            ${list.map(i => `
+              <tr>
+                <td><b>${esc(i.Invoice_ID)}</b></td>
+                <td>${esc(i.Date)}</td>
+                <td><span class="badge ${i.Type === "Van_Sale" ? "badge-blue" : "badge-purple"}">${esc(i.Type)}</span></td>
+                <td>${esc(i.Rep_ID)}</td>
+                <td><b>${esc(i.Customer_Name)}</b></td>
+                <td><b>${fmtRs(i.Net_Total)}</b></td>
+                <td>${fmtRs(i.Paid_Amount)}</td>
+                <td><span class="badge ${Number(i.Balance_Due) > 0 ? "badge-red" : "badge-green"}">${fmtRs(i.Balance_Due)}</span></td>
+                <td>
+                  <div class="flex-gap">
+                    <button class="btn btn-secondary btn-sm" onclick="viewReceiptModal('${esc(i.Invoice_ID)}')">Receipt</button>
+                    ${Number(i.Balance_Due) > 0 ? `<button class="btn btn-primary btn-sm" onclick="openCollectCreditModal('${esc(i.Invoice_ID)}')">Collect</button>` : ""}
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>`}
+    </div>
+  `;
+}
+
+function openCollectCreditModal(invId) {
+  const inv = DB.Invoices.find(x => x.Invoice_ID === invId);
+  if (!inv) return;
+  openModal("Collect Credit Payment — " + invId, `
+    <div style="background:#FFFBEB;border:1px solid #FDE68A;padding:12px 14px;border-radius:11px;margin-bottom:14px;">
+      Customer: <b>${esc(inv.Customer_Name)}</b> &nbsp;|&nbsp; Pending Balance: <b style="color:var(--danger);">${fmtRs(inv.Balance_Due)}</b>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Collection Date</label><input type="date" id="col-date" class="form-control" value="${todayISO()}" /></div>
+      <div class="form-group"><label>Amount Received (Rs.)</label><input type="number" id="col-amt" class="form-control" value="${inv.Balance_Due}" max="${inv.Balance_Due}" /></div>
+      <div class="form-group"><label>Payment Method</label><select id="col-meth" class="form-control"><option>Cash</option><option>Cheque</option><option>Bank Transfer</option></select></div>
+      <div class="form-group"><label>Notes / Cheque No</label><input id="col-note" class="form-control" placeholder="Optional" /></div>
+    </div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitCreditCollection('${esc(invId)}')">✓ Confirm Payment</button>
+    </div>
+  `);
+}
+
+async function submitCreditCollection(invId) {
+  const inv = DB.Invoices.find(x => x.Invoice_ID === invId);
+  const amt = Number(document.getElementById("col-amt").value || 0);
+  if (amt <= 0) return showToast("Enter a valid amount");
+
+  const col = {
+    Collection_ID: genId("COL"),
+    Date: document.getElementById("col-date").value,
+    Invoice_ID: inv.Invoice_ID,
+    Customer_ID: inv.Customer_ID,
+    Customer_Name: inv.Customer_Name,
+    Rep_ID: CURRENT_USER.Username,
+    Amount: amt,
+    Method: document.getElementById("col-meth").value,
+    Notes: document.getElementById("col-note").value || "Credit Settlement"
+  };
+
+  inv.Paid_Amount = Number(inv.Paid_Amount || 0) + amt;
+  inv.Balance_Due = Math.max(0, Number(inv.Balance_Due || 0) - amt);
+  const cust = DB.Customers.find(c => c.Customer_ID === inv.Customer_ID);
+  if (cust) cust.Credit_Balance = Math.max(0, Number(cust.Credit_Balance || 0) - amt);
+  DB.Collections.unshift(col);
+  saveLocalDB();
+
+  await apiPost({ action: "collectCredit", collection: col });
+  closeModal();
+  renderView();
+  showToast("Credit Payment Recorded!");
+}
+
+let STOCK_LOW_ONLY = false;
+function renderPhysicalStocks(el) {
+  const allProds = DB.Products || [];
+  const totalStockVal = allProds.reduce((s, p) => s + Number(p.Current_Stock || 0) * Number(p.Cost_Price || 0), 0);
+  const totalUnits = allProds.reduce((s, p) => s + Number(p.Current_Stock || 0), 0);
+  const lowCount = allProds.filter(p => Number(p.Current_Stock || 0) <= Number(p.Reorder_Level || 20)).length;
+  const prods = STOCK_LOW_ONLY ? allProds.filter(p => Number(p.Current_Stock || 0) <= Number(p.Reorder_Level || 20)) : allProds;
+
+  el.innerHTML = `
+    <div class="stat-strip">
+      <div class="stat-mini"><div class="stat-ico blue">📦</div><div><div class="stat-lbl">Total Active SKUs</div><div class="stat-num">${allProds.length} Items</div></div></div>
+      <div class="stat-mini"><div class="stat-ico purple">📊</div><div><div class="stat-lbl">Total Physical Units</div><div class="stat-num">${totalUnits.toLocaleString()} Units</div></div></div>
+      <div class="stat-mini"><div class="stat-ico green">💰</div><div><div class="stat-lbl">Warehouse Valuation</div><div class="stat-num">${fmtRs(totalStockVal)}</div></div></div>
+      <div class="stat-mini"><div class="stat-ico amber">⚠️</div><div><div class="stat-lbl">Low Stock Alerts</div><div class="stat-num">${lowCount} Items</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="pill-bar">
+          <button class="filter-pill ${!STOCK_LOW_ONLY ? "active" : ""}" onclick="STOCK_LOW_ONLY=false;renderView();">All Warehouse Stock</button>
+          <button class="filter-pill ${STOCK_LOW_ONLY ? "active" : ""}" onclick="STOCK_LOW_ONLY=true;renderView();">⚠️ Low Stock Only (${lowCount})</button>
+        </div>
+        <div class="input-wrap">
+          <span class="input-icon">🔍</span>
+          <input type="text" class="form-control has-icon" style="width:220px;" placeholder="Search product..." oninput="filterTable('stock-table', this.value)" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="stock-table">
+          <thead><tr><th>SKU</th><th>Product Name</th><th>Category</th><th>Available Qty</th><th>Unit Cost</th><th>Stock Valuation</th><th>Status</th></tr></thead>
+          <tbody>
+            ${prods.map(p => {
+              const qty = Number(p.Current_Stock || 0);
+              const low = qty <= Number(p.Reorder_Level || 20);
+              return `
+                <tr>
+                  <td><b>${esc(p.SKU)}</b></td>
+                  <td><b>${esc(p.Name)}</b></td>
+                  <td>${esc(p.Category)}</td>
+                  <td><b style="font-size:15px;">${qty} ${esc(p.Unit)}</b></td>
+                  <td>${fmtRs(p.Cost_Price)}</td>
+                  <td><b>${fmtRs(qty * Number(p.Cost_Price || 0))}</b></td>
+                  <td><span class="badge ${low ? "badge-red" : "badge-green"}">${low ? "Low Stock" : "Healthy"}</span></td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+let selectedReceiptId = "";
+function renderShowReceipts(el) {
+  const invs = DB.Invoices || [];
+  if (!selectedReceiptId && invs.length > 0) selectedReceiptId = invs[0].Invoice_ID;
+  const activeInv = invs.find(i => i.Invoice_ID === selectedReceiptId);
+
+  el.innerHTML = `
+    <div class="pos-grid">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">Select Rep / POS Bill (${invs.length})</div>
+          <div class="input-wrap">
+            <span class="input-icon">🔍</span>
+            <input type="text" class="form-control has-icon" style="width:190px;" placeholder="Search bill / shop..." oninput="filterTable('rcp-table', this.value)" />
+          </div>
+        </div>
+        ${invs.length === 0 ? `<div class="empty-state"><div class="es-ico">🧾</div><h4>No Receipts Yet</h4><p>Completed POS and Van Sales receipts will appear here.</p></div>` : `
+        <div class="table-wrap" style="max-height:470px;overflow-y:auto;">
+          <table id="rcp-table">
+            <thead><tr><th>Invoice</th><th>Date</th><th>Shop</th><th>Rep</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+              ${invs.map(i => `
+                <tr style="${i.Invoice_ID === selectedReceiptId ? "background:#F0F9FF;" : ""}">
+                  <td><b>${esc(i.Invoice_ID)}</b></td>
+                  <td>${esc(i.Date)}</td>
+                  <td>${esc(i.Customer_Name)}</td>
+                  <td>${esc(i.Rep_ID)}</td>
+                  <td><b>${fmtRs(i.Net_Total)}</b></td>
+                  <td><button class="btn btn-primary btn-sm" onclick="selectedReceiptId='${esc(i.Invoice_ID)}';renderView(false);">Preview</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>`}
+      </div>
+
+      <div class="card" style="background:#F8FAFC;margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">Original Receipt View</div>
+          ${activeInv ? `<button class="btn btn-primary btn-sm" onclick="printActiveReceipt()">🖨 Print / PDF</button>` : ""}
+        </div>
+        <div id="active-receipt-box" style="padding:10px 0;">
+          ${activeInv ? buildThermalHTML(getInvoiceTemplate(), activeInv) : `<div class="empty-state"><p style="margin:0;">Select an invoice from the left to view receipt.</p></div>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function viewReceiptModal(invId) {
+  const inv = DB.Invoices.find(x => x.Invoice_ID === invId);
+  if (!inv) return;
+  openModal("Receipt — " + invId, `
+    <div id="modal-rcp-html" style="background:#F8FAFC;padding:16px;border-radius:12px;">${buildThermalHTML(getInvoiceTemplate(), inv)}</div>
+    <div style="text-align:center;margin-top:16px;">
+      <button class="btn btn-primary" onclick="triggerPrint(document.getElementById('modal-rcp-html').innerHTML)">🖨 Print Thermal Receipt</button>
+    </div>
+  `);
+}
+
+function printActiveReceipt() { triggerPrint(document.getElementById("active-receipt-box").innerHTML); }
+
+/* ============================================================================
+   9. PROCUREMENT — GRN (WITH ANIMATED INBOUND RECEIVING DOCK)
+   ============================================================================ */
+let GRN_MODE = "list";
+let GRN_DRAFT_ITEMS = [];
+
+function renderGRN(el) {
+  if (GRN_MODE === "new") {
+    const prods = DB.Products || [];
+    const totalUnits = GRN_DRAFT_ITEMS.reduce((s, x) => s + Number(x.Qty || 0), 0);
+    const totalVal = GRN_DRAFT_ITEMS.reduce((s, x) => s + Number(x.Qty || 0) * Number(x.Unit_Cost || 0), 0);
+
+    el.innerHTML = `
+      <div class="logistics-banner indigo">
+        <div style="flex:1;min-width:230px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="badge badge-purple">INBOUND SUPPLY INTAKE</span>
+            <button class="btn btn-secondary btn-xs" onclick="GRN_MODE='list';renderView();">← Back to History</button>
+          </div>
+          <div style="font-size:20px;font-weight:800;color:var(--text-main);">Goods Received Note (GRN)</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+            Queued SKUs: <b>${GRN_DRAFT_ITEMS.length}</b> &nbsp;•&nbsp; Total Units: <b>+${totalUnits}</b> &nbsp;•&nbsp; Value: <b style="color:#4338CA;">${fmtRs(totalVal)}</b>
+          </div>
+        </div>
+        <!-- Animated Inbound Warehouse Receiving SVG -->
+        <svg width="265" height="106" viewBox="0 0 280 110" fill="none">
+          <path d="M165 34L215 12L265 34V94H165V34Z" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.4"/>
+          <rect x="182" y="48" width="66" height="46" rx="4" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.8"/>
+          <line x1="185" y1="64" x2="245" y2="64" stroke="#A5B4FC" stroke-width="2"/>
+          <line x1="185" y1="79" x2="245" y2="79" stroke="#A5B4FC" stroke-width="2"/>
+          <rect x="190" y="53" width="14" height="10" rx="2" fill="#4F46E5" class="box-bob"/>
+          <rect x="208" y="53" width="14" height="10" rx="2" fill="#0EA5E9"/>
+          <rect x="192" y="68" width="16" height="10" rx="2" fill="#10B981"/>
+          <rect x="213" y="68" width="14" height="10" rx="2" fill="#6366F1" class="box-bob"/>
+          <line x1="25" y1="84" x2="175" y2="84" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+          <line x1="28" y1="84" x2="172" y2="84" stroke="#38BDF8" stroke-width="2" class="conveyor-dash"/>
+          <circle cx="34" cy="91" r="5" fill="#475569"/><circle cx="100" cy="91" r="5" fill="#475569"/><circle cx="164" cy="91" r="5" fill="#475569"/>
+          <g class="crate-move-in">
+            <rect x="44" y="62" width="22" height="19" rx="3" fill="#38BDF8" stroke="#0284C7" stroke-width="1.8"/>
+            <line x1="44" y1="69" x2="66" y2="69" stroke="#FFFFFF" stroke-width="1.5"/>
+            <rect x="92" y="58" width="26" height="23" rx="3" fill="#6366F1" stroke="#4338CA" stroke-width="1.8"/>
+            <line x1="92" y1="66" x2="118" y2="66" stroke="#FFFFFF" stroke-width="1.5"/>
+            <path d="M132 70H150M150 70L144 65M150 70L144 75" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="grid-3">
+          <div class="form-group"><label>GRN Number</label><input id="grn-id" class="form-control" value="${genId("GRN")}" readonly /></div>
+          <div class="form-group"><label>Supplier Name *</label><input id="grn-sup" class="form-control" placeholder="e.g. Fonterra / Maliban" /></div>
+          <div class="form-group"><label>Supplier Invoice Ref & Date</label><div class="flex-gap"><input id="grn-ref" class="form-control" placeholder="Inv No" /><input type="date" id="grn-date" class="form-control" value="${todayISO()}" /></div></div>
+        </div>
+
+        <div style="background:#F8FAFC;border:1px solid var(--border);padding:16px;border-radius:14px;margin:14px 0;">
+          <div class="grid-3" style="align-items:end;">
+            <div class="form-group" style="margin:0;">
+              <label>Select Product</label>
+              <select id="grn-prod-sel" class="form-control" onchange="onGrnProdChange()">
+                ${prods.map(p => `<option value="${esc(p.Product_ID)}" data-cost="${p.Cost_Price}">${esc(p.Name)} (Cur: ${p.Current_Stock})</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Received Qty & Unit Cost (Rs.)</label>
+              <div class="flex-gap">
+                <input type="number" id="grn-qty" class="form-control" value="50" min="1" placeholder="Qty" />
+                <input type="number" id="grn-cost" class="form-control" value="${prods[0]?.Cost_Price || 0}" placeholder="Unit Cost" />
+              </div>
+            </div>
+            <div><button class="btn btn-primary btn-block" onclick="addGrnDraftRow()">+ Add Item to GRN</button></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>Received Qty</th><th>Unit Cost</th><th>Line Total</th><th>Action</th></tr></thead>
+            <tbody>
+              ${GRN_DRAFT_ITEMS.length === 0 ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:22px;">Add received supplier items above</td></tr>` : GRN_DRAFT_ITEMS.map((it, i) => `
+                <tr>
+                  <td><b>${esc(it.Name)}</b></td>
+                  <td><span class="badge badge-green">+${it.Qty}</span></td>
+                  <td>${fmtRs(it.Unit_Cost)}</td>
+                  <td><b>${fmtRs(it.Qty * it.Unit_Cost)}</b></td>
+                  <td><button class="btn btn-danger btn-sm" onclick="GRN_DRAFT_ITEMS.splice(${i},1);renderView(false);">Remove</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex-between" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="font-size:16px;">Total GRN Value: <b style="color:var(--primary-dark);">${fmtRs(totalVal)}</b></div>
+          <button class="btn btn-success" onclick="submitNewGRN()">✓ Confirm GRN & Add to Physical Stock</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const grns = DB.GRN_History || [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Previous Goods Received Notes (GRN)</div>
+        ${canAction("add") ? `<button class="btn btn-primary" onclick="GRN_MODE='new';GRN_DRAFT_ITEMS=[];renderView();">+ New GRN</button>` : ""}
+      </div>
+      ${grns.length === 0 ? `<div class="empty-state"><div class="es-ico">📥</div><h4>No GRN Records Yet</h4><p>Record incoming supplier stock to automatically increase warehouse inventory.</p>${canAction("add") ? `<button class="btn btn-primary" onclick="GRN_MODE='new';GRN_DRAFT_ITEMS=[];renderView();">+ Create First GRN</button>` : ""}</div>` : `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>GRN ID</th><th>Date</th><th>Supplier</th><th>Ref Invoice</th><th>Items Received</th><th>Total Cost</th><th>Created By</th></tr></thead>
+          <tbody>
+            ${grns.map(g => {
+              const items = safeJSON(g.Items_JSON, []);
+              return `
+                <tr>
+                  <td><b>${esc(g.GRN_ID)}</b></td>
+                  <td>${esc(g.Date)}</td>
+                  <td><b>${esc(g.Supplier_Name)}</b></td>
+                  <td>${esc(g.Ref_Invoice)}</td>
+                  <td>${items.map(x => `<span class="badge badge-blue" style="margin:2px;">${esc(x.Name)} (${x.Qty})</span>`).join(" ")}</td>
+                  <td><b>${fmtRs(g.Total_Cost)}</b></td>
+                  <td>${esc(g.Created_By)}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`}
+    </div>
+  `;
+}
+
+function onGrnProdChange() {
+  const sel = document.getElementById("grn-prod-sel");
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById("grn-cost").value = opt.dataset.cost || 0;
+}
+
+function addGrnDraftRow() {
+  const sel = document.getElementById("grn-prod-sel");
+  const pid = sel.value;
+  const prod = DB.Products.find(p => p.Product_ID === pid);
+  const qty = Number(document.getElementById("grn-qty").value || 0);
+  const cost = Number(document.getElementById("grn-cost").value || 0);
+  if (!prod || qty <= 0) return showToast("Enter valid quantity");
+  const existing = GRN_DRAFT_ITEMS.find(x => x.Product_ID === pid);
+  if (existing) { existing.Qty += qty; existing.Unit_Cost = cost; }
+  else { GRN_DRAFT_ITEMS.push({ Product_ID: pid, Name: prod.Name, Qty: qty, Unit_Cost: cost }); }
+  renderView(false);
+}
+
+async function submitNewGRN() {
+  const sup = document.getElementById("grn-sup").value.trim();
+  if (!sup) return showToast("Enter Supplier Name");
+  if (GRN_DRAFT_ITEMS.length === 0) return showToast("Add at least one item");
+  const totalCost = GRN_DRAFT_ITEMS.reduce((s, x) => s + x.Qty * x.Unit_Cost, 0);
+  const grn = {
+    GRN_ID: document.getElementById("grn-id").value,
+    Date: document.getElementById("grn-date").value,
+    Supplier_Name: sup,
+    Ref_Invoice: document.getElementById("grn-ref").value.trim() || "-",
+    Items: GRN_DRAFT_ITEMS,
+    Items_JSON: JSON.stringify(GRN_DRAFT_ITEMS),
+    Total_Cost: totalCost,
+    Created_By: CURRENT_USER.Name
+  };
+
+  GRN_DRAFT_ITEMS.forEach(it => {
+    const p = DB.Products.find(x => x.Product_ID === it.Product_ID);
+    if (p) {
+      p.Current_Stock = Number(p.Current_Stock || 0) + it.Qty;
+      if (it.Unit_Cost > 0) p.Cost_Price = it.Unit_Cost;
+    }
+  });
+  DB.GRN_History.unshift(grn);
+  saveLocalDB();
+
+  await apiPost({ action: "createGRN", grn });
+  GRN_MODE = "list";
+  GRN_DRAFT_ITEMS = [];
+  renderView();
+  showToast("GRN Saved & Physical Stock Updated!");
+}
+
+/* ============================================================================
+   10. SFA (ROUTES, LOADING & UNLOADING WITH ANIMATED DIAGRAMS)
+   ============================================================================ */
+function renderRoutes(el) {
+  const routes = DB.Routes || [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🗺 Sales Routes & Van App Shop Assignments</div>
+        ${canAction("add") ? `<button class="btn btn-primary" onclick="openRouteModal()">+ Add Route</button>` : ""}
+      </div>
+      <div class="entity-grid">
+        ${routes.map(r => {
+          const rep = (DB.Users_Roles || []).find(u => u.User_ID === r.Assigned_Rep_ID);
+          const cids = safeJSON(r.Customer_IDs_JSON, []);
+          const shopNames = cids.map(cid => (DB.Customers || []).find(c => c.Customer_ID === cid)?.Shop_Name).filter(Boolean);
+          return `
+            <div class="entity-card">
+              <div>
+                <div class="flex-between" style="margin-bottom:8px;">
+                  <span class="badge badge-blue">${esc(r.Route_ID)}</span>
+                  <span class="badge badge-green">${cids.length} Shops</span>
+                </div>
+                <div style="font-size:16px;font-weight:800;margin-bottom:3px;">${esc(r.Route_Name)}</div>
+                <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">📍 ${esc(r.Area || "General Area")}</div>
+                <div style="background:#F8FAFC;padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:14px;">
+                  <div style="margin-bottom:5px;"><span style="color:var(--text-muted);">Assigned Rep:</span> <b>${rep ? esc(rep.Name) : esc(r.Assigned_Rep_ID || "Unassigned")}</b></div>
+                  <div style="color:var(--text-secondary);font-size:12px;">${shopNames.length ? esc(shopNames.join(", ")) : "No shops assigned yet"}</div>
+                </div>
+              </div>
+              <div class="flex-gap" style="justify-content:flex-end;">
+                ${canAction("edit") ? `<button class="btn btn-soft btn-sm" onclick="openRouteModal('${esc(r.Route_ID)}')">Manage Shops</button>` : ""}
+                ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Routes','Route_ID','${esc(r.Route_ID)}')">Delete</button>` : ""}
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function openRouteModal(id = "") {
+  const r = (DB.Routes || []).find(x => x.Route_ID === id) || {
+    Route_ID: genId("RT"), Route_Name: "", Area: "", Assigned_Rep_ID: "", Customer_IDs_JSON: "[]", Status: "Active"
+  };
+  const assignedCusts = safeJSON(r.Customer_IDs_JSON, []);
+  const reps = (DB.Users_Roles || []).filter(u => u.Status === "Active");
+  const custs = DB.Customers || [];
+
+  openModal(id ? "Edit Route & Assign Shops" : "Create New Route", `
+    <div class="grid-2">
+      <div class="form-group"><label>Route ID</label><input id="rt-id" class="form-control" value="${esc(r.Route_ID)}" readonly /></div>
+      <div class="form-group">
+        <label>Assign Sales Rep *</label>
+        <select id="rt-rep" class="form-control">
+          <option value="">-- Select Rep --</option>
+          ${reps.map(u => `<option value="${esc(u.User_ID)}" ${r.Assigned_Rep_ID === u.User_ID ? "selected" : ""}>${esc(u.Name)} (${esc(u.Role_Name)})</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group"><label>Route Name *</label><input id="rt-name" class="form-control" value="${esc(r.Route_Name)}" placeholder="e.g. Colombo North" /></div>
+      <div class="form-group"><label>Area / Towns</label><input id="rt-area" class="form-control" value="${esc(r.Area)}" placeholder="e.g. Wattala / Kadawatha" /></div>
+    </div>
+    <div class="form-group">
+      <label>Select Customers on this Route (Syncs to Rep Van App)</label>
+      <div style="max-height:200px;overflow-y:auto;border:1.5px solid var(--border);border-radius:11px;padding:10px;">
+        ${custs.map(c => `
+          <label style="display:flex;align-items:center;gap:9px;padding:6px 4px;font-weight:500;cursor:pointer;border-bottom:1px solid #F8FAFC;">
+            <input type="checkbox" class="rt-cust-chk" value="${esc(c.Customer_ID)}" ${assignedCusts.includes(c.Customer_ID) ? "checked" : ""} />
+            <span><b>${esc(c.Shop_Name)}</b> — <span style="color:var(--text-secondary);font-size:12.5px;">${esc(c.Address)}</span></span>
+          </label>
+        `).join("")}
+      </div>
+    </div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRoute()">✓ Save & Sync Route</button>
+    </div>
+  `);
+}
+
+async function saveRoute() {
+  const name = document.getElementById("rt-name").value.trim();
+  if (!name) return showToast("Route Name is required");
+  const cids = Array.from(document.querySelectorAll(".rt-cust-chk:checked")).map(cb => cb.value);
+  const rid = document.getElementById("rt-id").value;
+
+  const rec = {
+    Route_ID: rid,
+    Route_Name: name,
+    Area: document.getElementById("rt-area").value.trim(),
+    Assigned_Rep_ID: document.getElementById("rt-rep").value,
+    Customer_IDs_JSON: JSON.stringify(cids),
+    Status: "Active"
+  };
+  upsertLocal("Routes", "Route_ID", rec);
+  cids.forEach(cid => {
+    const c = DB.Customers.find(x => x.Customer_ID === cid);
+    if (c) c.Route_ID = rid;
+  });
+  saveLocalDB();
+
+  await apiPost({ action: "saveRecord", tab: "Routes", record: rec });
+  closeModal();
+  renderView();
+  showToast("Route & Customers Synced!");
+}
+
+function renderPreviousLoading(el) {
+  const list = DB.Van_Loadings || [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Previous Van Loadings (${list.length})</div>
+        ${canTab("new_loading") ? `<button class="btn btn-primary" onclick="selectSubTab('new_loading')">+ New Loading</button>` : ""}
+      </div>
+      ${list.length === 0 ? `<div class="empty-state"><div class="es-ico">🚚</div><h4>No Van Loadings Yet</h4><p>Load stock onto a delivery vehicle so your Sales Rep can start billing.</p>${canTab("new_loading") ? `<button class="btn btn-primary" onclick="selectSubTab('new_loading')">+ Create New Loading</button>` : ""}</div>` : `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Loading ID</th><th>Date</th><th>Rep</th><th>Vehicle</th><th>Route</th><th>Loaded Items</th><th>Weight</th><th>Status</th></tr></thead>
+          <tbody>
+            ${list.map(l => {
+              const rep = (DB.Users_Roles || []).find(u => u.User_ID === l.Rep_ID);
+              const veh = (DB.Vehicles || []).find(v => v.Vehicle_ID === l.Vehicle_ID);
+              const items = safeJSON(l.Items_JSON, []);
+              return `
+                <tr>
+                  <td><b>${esc(l.Loading_ID)}</b></td>
+                  <td>${esc(l.Date)}</td>
+                  <td>${rep ? esc(rep.Name) : esc(l.Rep_ID)}</td>
+                  <td><b>${veh ? esc(veh.Vehicle_No) : esc(l.Vehicle_ID)}</b></td>
+                  <td>${esc(l.Route_ID || "-")}</td>
+                  <td>${items.map(x => `<span class="badge badge-blue" style="margin:2px;">${esc(x.Name)} (${x.Qty})</span>`).join(" ")}</td>
+                  <td><b>${Number(l.Total_Weight_Kg || 0).toFixed(1)} kg</b></td>
+                  <td><span class="badge ${l.Status === "Active" ? "badge-amber" : "badge-green"}">${esc(l.Status)}</span></td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`}
+    </div>
+  `;
+}
+
+let SELECTED_LOAD_VEH = "";
+let LOAD_QTYS = {};
+
+function quickSetLoadQty(pid, delta, maxStk) {
+  const cur = Number(LOAD_QTYS[pid] || 0);
+  const next = delta === "MAX" ? maxStk : Math.min(maxStk, Math.max(0, cur + delta));
+  LOAD_QTYS[pid] = next;
+  renderView(false);
+}
+
+function renderNewLoading(el) {
+  const vehicles = DB.Vehicles || [];
+  if (!SELECTED_LOAD_VEH && vehicles.length > 0) SELECTED_LOAD_VEH = vehicles[0].Vehicle_ID;
+  const veh = vehicles.find(v => v.Vehicle_ID === SELECTED_LOAD_VEH) || { Vehicle_ID: "-", Vehicle_No: "No Vehicle", Model: "-", Max_Capacity_Kg: 1000 };
+
+  const reps = (DB.Users_Roles || []).filter(u => u.Status === "Active");
+  const routes = DB.Routes || [];
+  const prods = DB.Products || [];
+
+  let totalWeight = 0;
+  let totalItems = 0;
+  prods.forEach(p => {
+    const q = Number(LOAD_QTYS[p.Product_ID] || 0);
+    totalItems += q;
+    totalWeight += q * Number(p.Weight_Kg || 0);
+  });
+  const maxCap = Number(veh.Max_Capacity_Kg || 1000);
+  const pctLoaded = Math.min(100, Math.round((totalWeight / maxCap) * 100));
+  const fillWidth = Math.max(8, Math.round(145 * (pctLoaded / 100)));
+  const overCapacity = totalWeight > maxCap;
+
+  el.innerHTML = `
+    <div class="loading-layout">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">🚚 Fleet Vehicles</div>
+          <button class="btn btn-secondary btn-sm" onclick="selectSubTab('vehicle')">+ Add New</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Select vehicle to dispatch</div>
+        ${vehicles.map(v => `
+          <div class="veh-card ${v.Vehicle_ID === SELECTED_LOAD_VEH ? "selected" : ""}" onclick="SELECTED_LOAD_VEH='${esc(v.Vehicle_ID)}';renderView(false);">
+            <div class="flex-between">
+              <b>${esc(v.Vehicle_No)}</b>
+              <span class="badge badge-green">● ${esc(v.Status)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${esc(v.Model)}</div>
+            <div class="flex-between" style="font-size:12px;">
+              <span>Capacity: <b>${v.Max_Capacity_Kg} Kg</b></span>
+              <span>Location: <b>Warehouse</b></span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div>
+        <div class="logistics-banner">
+          <div style="flex:1;min-width:220px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:11.5px;font-weight:800;color:var(--primary-dark);text-transform:uppercase;letter-spacing:0.04em;">Active Dispatch Vehicle</span>
+              ${overCapacity ? `<span class="badge badge-red">⚠ Over Capacity</span>` : ""}
+            </div>
+            <div style="font-size:21px;font-weight:800;">${esc(veh.Vehicle_No)} <span style="font-size:13px;font-weight:600;color:var(--text-secondary);">(${esc(veh.Model)})</span></div>
+            <div style="margin-top:8px;display:flex;align-items:baseline;gap:10px;">
+              <span style="font-size:28px;font-weight:800;color:var(--text-main);">${pctLoaded}%</span>
+              <span style="font-size:13px;color:var(--text-secondary);font-weight:600;">Capacity (${totalWeight.toFixed(1)} kg / ${maxCap} kg)</span>
+            </div>
+            <div class="capacity-meter"><div class="capacity-fill" style="width:${pctLoaded}%;${overCapacity ? "background:#EF4444;" : ""}"></div></div>
+          </div>
+
+          <!-- Animated Loading Lorry & Incoming Cargo Crates SVG -->
+          <svg width="285" height="114" viewBox="0 0 295 116" fill="none">
+            <g class="crate-move-in">
+              <rect x="8" y="54" width="20" height="18" rx="3" fill="#38BDF8" stroke="#0284C7" stroke-width="1.8"/>
+              <rect x="12" y="34" width="16" height="16" rx="3" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.8"/>
+              <path d="M35 55H52M52 55L46 50M52 55L46 60" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g class="truck-body-bob">
+              <rect x="64" y="16" width="150" height="68" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.4"/>
+              <rect x="66" y="18" width="${fillWidth}" height="64" rx="6" fill="#38BDF8" opacity="0.65"/>
+              <path d="M214 30H254C261 30 267 35 269 42L275 62V84H214V30Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/>
+              <path d="M224 38H252L260 56H224V38Z" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.8"/>
+              <rect x="58" y="82" width="222" height="7" rx="3.5" fill="#334155"/>
+            </g>
+            <g class="${totalItems > 0 ? "wheel-spin-fast" : "wheel-spin"}">
+              <circle cx="96" cy="94" r="13" fill="#0F172A"/><circle cx="96" cy="94" r="5" fill="#CBD5E1"/>
+              <line x1="96" y1="84" x2="96" y2="104" stroke="#64748B" stroke-width="2"/>
+            </g>
+            <g class="${totalItems > 0 ? "wheel-spin-fast" : "wheel-spin"}">
+              <circle cx="130" cy="94" r="13" fill="#0F172A"/><circle cx="130" cy="94" r="5" fill="#CBD5E1"/>
+              <line x1="130" y1="84" x2="130" y2="104" stroke="#64748B" stroke-width="2"/>
+            </g>
+            <g class="${totalItems > 0 ? "wheel-spin-fast" : "wheel-spin"}">
+              <circle cx="246" cy="94" r="13" fill="#0F172A"/><circle cx="246" cy="94" r="5" fill="#CBD5E1"/>
+              <line x1="246" y1="84" x2="246" y2="104" stroke="#64748B" stroke-width="2"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div class="card-title">Load Vehicle Stock (Syncs to Rep Van POS App)</div>
+            <div class="flex-gap">
+              <input type="text" class="form-control" style="width:180px;" placeholder="Filter items..." oninput="filterTable('load-prod-table', this.value)" />
+              <button class="btn btn-secondary btn-sm" onclick="LOAD_QTYS={};renderView(false);">Reset</button>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="form-group" style="margin:0;">
+              <label>Assign Sales Rep *</label>
+              <select id="ld-rep" class="form-control">
+                ${reps.map(u => `<option value="${esc(u.User_ID)}">${esc(u.Name)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Target Route</label>
+              <select id="ld-route" class="form-control">
+                <option value="">-- All Assigned Routes --</option>
+                ${routes.map(r => `<option value="${esc(r.Route_ID)}">${esc(r.Route_Name)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Loading Date</label>
+              <input type="date" id="ld-date" class="form-control" value="${todayISO()}" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="load-prod-table">
+              <thead><tr><th>Product</th><th>Available</th><th>Unit Wt</th><th>Load Quantity & Quick Fill</th></tr></thead>
+              <tbody>
+                ${prods.map(p => {
+                  const maxStk = Number(p.Current_Stock || 0);
+                  const curVal = Number(LOAD_QTYS[p.Product_ID] || 0);
+                  return `
+                  <tr style="${curVal > 0 ? "background:#F0F9FF;" : ""}">
+                    <td><b>${esc(p.Name)}</b><div style="font-size:11px;color:var(--text-muted);">${esc(p.SKU)}</div></td>
+                    <td><span class="badge badge-blue">${maxStk} ${esc(p.Unit)}</span></td>
+                    <td>${p.Weight_Kg} kg</td>
+                    <td>
+                      <div class="flex-gap">
+                        <input type="number" min="0" max="${maxStk}" class="form-control" style="width:90px;"
+                          value="${curVal}"
+                          onchange="LOAD_QTYS['${esc(p.Product_ID)}']=Math.min(${maxStk}, Math.max(0, Number(this.value||0)));renderView(false);" />
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="quickSetLoadQty('${esc(p.Product_ID)}', 10, ${maxStk})">+10</button>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="quickSetLoadQty('${esc(p.Product_ID)}', 50, ${maxStk})">+50</button>
+                        <button type="button" class="btn btn-soft btn-xs" onclick="quickSetLoadQty('${esc(p.Product_ID)}', 'MAX', ${maxStk})">Max</button>
+                      </div>
+                    </td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex-between" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <div>Total Units: <b>${totalItems}</b> &nbsp;|&nbsp; Total Weight: <b>${totalWeight.toFixed(1)} kg</b></div>
+            <button class="btn btn-primary" onclick="submitNewLoading()">🚚 Load Now & Sync to Rep</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function submitNewLoading() {
+  const items = [];
+  let totalWt = 0;
+  (DB.Products || []).forEach(p => {
+    const q = Number(LOAD_QTYS[p.Product_ID] || 0);
+    if (q > 0) {
+      items.push({ Product_ID: p.Product_ID, Name: p.Name, Qty: q, Weight_Kg: Number(p.Weight_Kg || 0) });
+      totalWt += q * Number(p.Weight_Kg || 0);
+    }
+  });
+  if (items.length === 0) return showToast("Enter load quantity for at least one product");
+
+  const ld = {
+    Loading_ID: genId("LD"),
+    Date: document.getElementById("ld-date").value,
+    Rep_ID: document.getElementById("ld-rep").value,
+    Vehicle_ID: SELECTED_LOAD_VEH,
+    Route_ID: document.getElementById("ld-route").value,
+    Items: items,
+    Items_JSON: JSON.stringify(items),
+    Total_Weight_Kg: Number(totalWt.toFixed(2)),
+    Status: "Active"
+  };
+
+  items.forEach(it => {
+    const p = DB.Products.find(x => x.Product_ID === it.Product_ID);
+    if (p) p.Current_Stock = Math.max(0, Number(p.Current_Stock) - it.Qty);
+  });
+  DB.Van_Loadings.unshift(ld);
+  saveLocalDB();
+
+  await apiPost({ action: "createLoading", loading: ld });
+  LOAD_QTYS = {};
+  showToast("Vehicle Loaded & Synced to Rep App!");
+  selectSubTab("previous_loading");
+}
+
+function renderPreviousUnloading(el) {
+  const list = DB.Van_Unloadings || [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Previous Van Unloadings (${list.length})</div>
+        ${canTab("new_unloading") ? `<button class="btn btn-primary" onclick="selectSubTab('new_unloading')">+ New Unloading</button>` : ""}
+      </div>
+      ${list.length === 0 ? `<div class="empty-state"><div class="es-ico">📋</div><h4>No Unloading Records Yet</h4><p>Reconcile unsold stock when a delivery vehicle returns from its route.</p></div>` : `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Unloading ID</th><th>Loading Ref</th><th>Date</th><th>Rep</th><th>Vehicle</th><th>Good Stock Returned</th><th>Verified By</th></tr></thead>
+          <tbody>
+            ${list.map(u => {
+              const items = safeJSON(u.Good_Returned_JSON, []);
+              return `
+                <tr>
+                  <td><b>${esc(u.Unloading_ID)}</b></td>
+                  <td><span class="badge badge-blue">${esc(u.Loading_ID)}</span></td>
+                  <td>${esc(u.Date)}</td>
+                  <td>${esc(u.Rep_ID)}</td>
+                  <td>${esc(u.Vehicle_ID)}</td>
+                  <td>${items.map(x => `<span class="badge badge-green" style="margin:2px;">${esc(x.Name)} (${x.Qty})</span>`).join(" ")}</td>
+                  <td>${esc(u.Verified_By)}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`}
+    </div>
+  `;
+}
+
+let SELECTED_UNLOAD_ID = "";
+
+function renderNewUnloading(el) {
+  const activeLoadings = (DB.Van_Loadings || []).filter(l => l.Status === "Active");
+  if (!SELECTED_UNLOAD_ID && activeLoadings.length > 0) SELECTED_UNLOAD_ID = activeLoadings[0].Loading_ID;
+  const ld = activeLoadings.find(l => l.Loading_ID === SELECTED_UNLOAD_ID);
+
+  if (!ld) {
+    el.innerHTML = `<div class="card"><div class="empty-state"><div class="es-ico">✅</div><h4>All Vehicles Unloaded</h4><p>No active vehicle loadings waiting to be unloaded right now.</p><button class="btn btn-soft" onclick="selectSubTab('previous_unloading')">View Unloading History</button></div></div>`;
+    return;
+  }
+
+  const relatedInvs = (DB.Invoices || []).filter(i => i.Loading_ID === ld.Loading_ID);
+  const soldMap = {};
+  const freeMap = {};
+  relatedInvs.forEach(inv => {
+    safeJSON(inv.Items_JSON, []).forEach(it => {
+      soldMap[it.Product_ID] = (soldMap[it.Product_ID] || 0) + Number(it.Qty || 0);
+      freeMap[it.Product_ID] = (freeMap[it.Product_ID] || 0) + Number(it.Free_Qty || 0);
+    });
+  });
+
+  const loadedItems = safeJSON(ld.Items_JSON, []);
+  const rows = loadedItems.map(it => {
+    const sold = soldMap[it.Product_ID] || 0;
+    const free = freeMap[it.Product_ID] || 0;
+    const expectedRem = Math.max(0, Number(it.Qty || 0) - sold - free);
+    return { ...it, sold, free, expectedRem };
+  });
+
+  const totalLoaded = rows.reduce((s, r) => s + Number(r.Qty || 0), 0);
+  const totalSold = rows.reduce((s, r) => s + r.sold + r.free, 0);
+  const totalReturning = rows.reduce((s, r) => s + r.expectedRem, 0);
+
+  el.innerHTML = `
+    <div class="logistics-banner teal">
+      <div style="flex:1;min-width:240px;">
+        <span class="badge badge-green" style="margin-bottom:6px;">RETURN DOCK RECONCILIATION</span>
+        <div style="font-size:20px;font-weight:800;color:var(--text-main);">Van Unloading — ${esc(ld.Loading_ID)}</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+          Loaded: <b>${totalLoaded}</b> &nbsp;•&nbsp; Sold/Free: <b>${totalSold}</b> &nbsp;•&nbsp; Returning Good Stock: <b style="color:#0F766E;">${totalReturning} Units</b>
+        </div>
+      </div>
+
+      <!-- Animated Van-to-Warehouse Unloading SVG -->
+      <svg width="285" height="106" viewBox="0 0 295 110" fill="none">
+        <path d="M16 34L62 14L108 34V94H16V34Z" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.4"/>
+        <rect x="30" y="48" width="64" height="46" rx="4" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.8"/>
+        <rect x="38" y="68" width="16" height="14" rx="2" fill="#0D9488" class="box-bob"/>
+        <rect x="58" y="68" width="16" height="14" rx="2" fill="#14B8A6"/>
+        <g class="crate-move-out">
+          <rect x="128" y="54" width="20" height="18" rx="3" fill="#14B8A6" stroke="#0F766E" stroke-width="1.8"/>
+          <path d="M122 63H108M108 63L114 58M108 63L114 68" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g class="truck-body-bob">
+          <rect x="164" y="24" width="84" height="58" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>
+          <path d="M248 36H272C277 36 281 40 282 45L286 60V82H248V36Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+          <rect x="160" y="80" width="128" height="6" rx="3" fill="#334155"/>
+        </g>
+        <circle cx="186" cy="91" r="11" fill="#0F172A"/><circle cx="186" cy="91" r="4" fill="#CBD5E1"/>
+        <circle cx="268" cy="91" r="11" fill="#0F172A"/><circle cx="268" cy="91" r="4" fill="#CBD5E1"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Verify Physical Good Stock Returned</div>
+        <div class="flex-gap">
+          <select class="form-control" style="width:295px;" onchange="SELECTED_UNLOAD_ID=this.value;renderView(false);">
+            ${activeLoadings.map(x => {
+              const rep = (DB.Users_Roles || []).find(u => u.User_ID === x.Rep_ID);
+              const veh = (DB.Vehicles || []).find(v => v.Vehicle_ID === x.Vehicle_ID);
+              return `<option value="${esc(x.Loading_ID)}" ${x.Loading_ID === SELECTED_UNLOAD_ID ? "selected" : ""}>${esc(x.Loading_ID)} — ${rep ? esc(rep.Name) : esc(x.Rep_ID)} (${veh ? esc(veh.Vehicle_No) : esc(x.Vehicle_ID)})</option>`;
+            }).join("")}
+          </select>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+        Van App bills automatically deducted <b>Sold</b> & <b>Free Issue</b> items from Loaded Stock. Confirm physical <b>Good Stock</b> below to restore into Warehouse:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Loaded Qty</th><th>App Sold</th><th>Free Issue</th><th>Expected Remaining</th><th>Good Stock Return (Warehouse)</th></tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><b>${esc(r.Name)}</b></td>
+                <td>${r.Qty}</td>
+                <td>${r.sold}</td>
+                <td>${r.free}</td>
+                <td><span class="badge badge-blue">${r.expectedRem}</span></td>
+                <td>
+                  <input type="number" min="0" class="form-control ul-good-inp" data-pid="${esc(r.Product_ID)}" data-name="${esc(r.Name)}" value="${r.expectedRem}" style="width:120px;" />
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="form-group"><label>Unloading Date</label><input type="date" id="ul-date" class="form-control" value="${todayISO()}" /></div>
+        <div class="form-group"><label>Variance / Reconciliation Notes</label><input id="ul-notes" class="form-control" placeholder="Optional remarks..." /></div>
+      </div>
+
+      <div style="text-align:right;margin-top:10px;">
+        <button class="btn btn-success" onclick="submitNewUnloading('${esc(ld.Loading_ID)}')">✓ Confirm Unload & Restore Good Stock</button>
+      </div>
+    </div>
+  `;
+}
+
+async function submitNewUnloading(loadingId) {
+  const ld = DB.Van_Loadings.find(l => l.Loading_ID === loadingId);
+  if (!ld) return;
+  const goodReturned = [];
+  document.querySelectorAll(".ul-good-inp").forEach(inp => {
+    const qty = Number(inp.value || 0);
+    if (qty > 0) {
+      goodReturned.push({ Product_ID: inp.dataset.pid, Name: inp.dataset.name, Qty: qty });
+      const p = DB.Products.find(x => x.Product_ID === inp.dataset.pid);
+      if (p) p.Current_Stock = Number(p.Current_Stock || 0) + qty;
+    }
+  });
+
+  const ul = {
+    Unloading_ID: genId("UL"),
+    Loading_ID: loadingId,
+    Date: document.getElementById("ul-date").value,
+    Rep_ID: ld.Rep_ID,
+    Vehicle_ID: ld.Vehicle_ID,
+    Good_Returned: goodReturned,
+    Good_Returned_JSON: JSON.stringify(goodReturned),
+    Damaged_Returns: [],
+    Damaged_Returns_JSON: "[]",
+    Variance_Notes: document.getElementById("ul-notes").value,
+    Verified_By: CURRENT_USER.Name
+  };
+
+  ld.Status = "Unloaded";
+  DB.Van_Unloadings.unshift(ul);
+  saveLocalDB();
+
+  await apiPost({ action: "createUnloading", unloading: ul });
+  SELECTED_UNLOAD_ID = "";
+  showToast("Unloading Complete! Good Stock Restored to Warehouse.");
+  selectSubTab("previous_unloading");
+}
+
+/* ============================================================================
+   11. ADMINISTRATION
+   ============================================================================ */
+function renderUserRoles(el) {
+  const roles = DB.Roles_Master || [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🛡️ User Roles & Granular Permissions</div>
+        <button class="btn btn-primary" onclick="openRoleModal()">+ Create Custom Role</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Role ID</th><th>Role Name</th><th>Description</th><th>Allowed Tabs</th><th>Button Actions</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${roles.map(r => {
+              const p = safeJSON(r.Permissions_JSON, { tabs: [], actions: [] });
+              return `
+                <tr>
+                  <td><b>${esc(r.Role_ID)}</b></td>
+                  <td><b>${esc(r.Role_Name)}</b></td>
+                  <td>${esc(r.Description)}</td>
+                  <td>${p.isAdmin || p.tabs.includes("*") ? `<span class="badge badge-green">ALL TABS</span>` : `<span class="badge badge-blue">${p.tabs.length} Tabs</span>`}</td>
+                  <td>${(p.actions || []).map(a => `<span class="badge badge-purple" style="margin:1px;">${esc(a.toUpperCase())}</span>`).join(" ")}</td>
+                  <td>
+                    <div class="flex-gap">
+                      <button class="btn btn-secondary btn-sm" onclick="openRoleModal('${esc(r.Role_ID)}')">Configure Permissions</button>
+                      ${r.Role_ID !== "ROLE-01" ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Roles_Master','Role_ID','${esc(r.Role_ID)}')">Delete</button>` : ""}
+                    </div>
+                  </td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function toggleAllRoleTabs(state) { document.querySelectorAll(".rl-tab-chk").forEach(cb => cb.checked = state); }
+
+function openRoleModal(roleId = "") {
+  const r = (DB.Roles_Master || []).find(x => x.Role_ID === roleId) || {
+    Role_ID: genId("ROLE"), Role_Name: "", Description: "",
+    Permissions_JSON: JSON.stringify({ isAdmin: false, tabs: ["dashboard"], actions: ["view"] })
+  };
+  const perms = safeJSON(r.Permissions_JSON, { isAdmin: false, tabs: [], actions: [] });
+  const allActions = ["view", "add", "edit", "delete", "print"];
+
+  openModal(roleId ? `Permissions — ${r.Role_Name}` : "Create New Role", `
+    <div class="grid-2">
+      <div class="form-group"><label>Role Name *</label><input id="rl-name" class="form-control" value="${esc(r.Role_Name)}" /></div>
+      <div class="form-group"><label>Description</label><input id="rl-desc" class="form-control" value="${esc(r.Description)}" /></div>
+    </div>
+    <div class="form-group" style="background:#F0F9FF;padding:10px 12px;border-radius:10px;border:1px solid #BAE6FD;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;color:#0369A1;">
+        <input type="checkbox" id="rl-admin" ${perms.isAdmin ? "checked" : ""} />
+        <b>Full Administrator Access (All Tabs, All Buttons, Database & Restart)</b>
+      </label>
+    </div>
+    <div class="form-group">
+      <label>Allowed Button Actions</label>
+      <div class="flex-gap" style="background:#F8FAFC;padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
+        ${allActions.map(a => `
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-right:12px;margin-bottom:0;">
+            <input type="checkbox" class="rl-act-chk" value="${a}" ${perms.isAdmin || (perms.actions || []).includes(a) ? "checked" : ""} />
+            <span style="text-transform:uppercase;font-weight:700;font-size:12px;">${a}</span>
+          </label>
+        `).join("")}
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="flex-between" style="margin-bottom:6px;">
+        <label style="margin:0;">Allowed Tabs & Sub-Tabs</label>
+        <div class="flex-gap">
+          <button type="button" class="btn btn-soft btn-xs" onclick="toggleAllRoleTabs(true)">Select All</button>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="toggleAllRoleTabs(false)">Clear All</button>
+        </div>
+      </div>
+      <div class="grid-2" style="max-height:220px;overflow-y:auto;border:1.5px solid var(--border);border-radius:11px;padding:10px;">
+        ${ALL_SUB_TABS.map(t => `
+          <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;margin:0;padding:3px 0;">
+            <input type="checkbox" class="rl-tab-chk" value="${t.id}" ${perms.isAdmin || (perms.tabs || []).includes("*") || (perms.tabs || []).includes(t.id) ? "checked" : ""} />
+            <span>${esc(t.label)}</span>
+          </label>
+        `).join("")}
+      </div>
+    </div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRole('${esc(r.Role_ID)}')">✓ Save Role Permissions</button>
+    </div>
+  `, true);
+}
+
+async function saveRole(roleId) {
+  const name = document.getElementById("rl-name").value.trim();
+  if (!name) return showToast("Role Name is required");
+  const isAdmin = document.getElementById("rl-admin").checked;
+  const actions = Array.from(document.querySelectorAll(".rl-act-chk:checked")).map(x => x.value);
+  const tabs = isAdmin ? ["*"] : Array.from(document.querySelectorAll(".rl-tab-chk:checked")).map(x => x.value);
+
+  const rec = {
+    Role_ID: roleId,
+    Role_Name: name,
+    Description: document.getElementById("rl-desc").value.trim(),
+    Permissions_JSON: JSON.stringify({ isAdmin, tabs, actions }),
+    Updated_At: new Date().toISOString()
+  };
+  upsertLocal("Roles_Master", "Role_ID", rec);
+  await apiPost({ action: "saveRecord", tab: "Roles_Master", record: rec });
+  closeModal();
+  renderView();
+  showToast("Role Permissions Updated!");
+}
+
+function renderDatabaseAdmin(el) {
+  if (!resolveUserPermissions(CURRENT_USER).isAdmin) {
+    el.innerHTML = `<div class="card"><div class="empty-state"><div class="es-ico">🔒</div><h4>Admin Only</h4><p>Only Administrators can modify database connections.</p></div></div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="card" style="max-width:740px;">
+      <div class="card-header">
+        <div class="card-title">🗄 Google Sheets Database & API Connection</div>
+        <span class="badge badge-blue">Admin Only</span>
+      </div>
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px;">
+        Connect or switch your Google Apps Script Web App API URL anytime. All changes automatically sync across the ERP and Mobile Van POS apps.
+      </p>
+      <div class="form-group">
+        <label>Google Apps Script Web App API URL</label>
+        <input id="db-api-url" class="form-control" value="${esc(API_CFG.apiUrl || "")}" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="form-group">
+        <label>Target Google Sheet ID or Full Sheet URL (Leave empty to use bound sheet)</label>
+        <input id="db-sheet-id" class="form-control" value="${esc(API_CFG.sheetId || "")}" placeholder="Paste Google Sheet ID or https://docs.google.com/spreadsheets/d/..." />
+      </div>
+      <div class="flex-gap" style="margin-top:18px;">
+        <button class="btn btn-primary" onclick="saveDbSettings()">💾 Save & Connect</button>
+        <button class="btn btn-secondary" onclick="testDbConnection()">⚡ Test Connection</button>
+        <button class="btn btn-success" onclick="initRemoteSheetTabs()">🛠 Initialize Sheet Tabs (Setup DB)</button>
+      </div>
+    </div>
+  `;
+}
+
+function extractSheetId(input) {
+  const m = String(input || "").match(/\/d\/([a-zA-Z0-9-_]+)/);
+  return m ? m[1] : String(input || "").trim();
+}
+
+async function saveDbSettings() {
+  API_CFG.apiUrl = document.getElementById("db-api-url").value.trim();
+  API_CFG.sheetId = extractSheetId(document.getElementById("db-sheet-id").value);
+  localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(API_CFG));
+  showToast("Database Settings Saved!");
+  await syncFromBackend();
+}
+
+async function testDbConnection() {
+  const url = document.getElementById("db-api-url").value.trim();
+  const sid = extractSheetId(document.getElementById("db-sheet-id").value);
+  if (!url) return showToast("Enter API URL first");
+  try {
+    const res = await fetch(`${url}?action=ping&sheetId=${encodeURIComponent(sid)}`);
+    const json = await res.json();
+    if (json.success) showToast(`Connected! Sheet: ${json.sheetName}`);
+    else showToast("Error: " + json.error);
+  } catch (e) {
+    showToast("Connection failed: " + e.message);
+  }
+}
+
+async function initRemoteSheetTabs() {
+  await saveDbSettings();
+  if (!API_CFG.apiUrl) return;
+  showToast("Creating all 15 tabs in Google Sheet...");
+  const res = await apiPost({ action: "initDb" });
+  if (res.success) {
+    showToast(res.message);
+    await syncFromBackend();
+  } else {
+    showToast("Setup Error: " + res.error);
+  }
+}
+
+function renderWebsiteRestart(el) {
+  if (!resolveUserPermissions(CURRENT_USER).isAdmin) {
+    el.innerHTML = `<div class="card"><div class="empty-state"><div class="es-ico">🔒</div><h4>Admin Only</h4><p>Only Administrators can restart the system.</p></div></div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="card" style="max-width:600px;">
+      <div class="card-title" style="margin-bottom:10px;">🔄 System Cache Flush & Website Restart</div>
+      <p style="color:var(--text-secondary);font-size:13.5px;margin-bottom:18px;">
+        Use this to clear local browser cache, re-fetch fresh data from your Google Sheets database, and cleanly reload the ERP application.
+      </p>
+      <div class="flex-gap">
+        <button class="btn btn-primary" onclick="executeWebsiteRestart(false)">↻ Sync & Soft Restart</button>
+        <button class="btn btn-danger" onclick="executeWebsiteRestart(true)">⚠ Reset Local Cache & Reload</button>
+      </div>
+    </div>
+  `;
+}
+
+async function executeWebsiteRestart(hardReset) {
+  showToast("Restarting ZOREX ERP...");
+  if (hardReset) localStorage.removeItem(STORAGE_KEY_DB);
+  if (API_CFG.apiUrl) await syncFromBackend();
+  setTimeout(() => location.reload(), 600);
+}
+
+function renderUserAccess(el) {
+  const users = DB.Users_Roles || [];
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">👥 User Accounts & Login Access (${users.length})</div>
+        <button class="btn btn-primary" onclick="openUserModal()">+ Add User Account</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>User</th><th>Username</th><th>Assigned Role</th><th>Van Rep Sync ID</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:32px;height:32px;border-radius:9px;background:var(--primary-grad);color:#FFF;font-weight:800;display:flex;align-items:center;justify-content:center;">${esc((u.Name || "U")[0])}</div>
+                    <div><b>${esc(u.Name)}</b><div style="font-size:11px;color:var(--text-muted);">${esc(u.User_ID)}</div></div>
+                  </div>
+                </td>
+                <td><code style="background:#F1F5F9;padding:3px 8px;border-radius:6px;font-weight:700;">${esc(u.Username)}</code></td>
+                <td><span class="badge badge-blue">${esc(u.Role_Name)}</span></td>
+                <td>${esc(u.Linked_Rep_ID || "-")}</td>
+                <td><span class="badge ${u.Status === "Active" ? "badge-green" : "badge-red"}">${esc(u.Status)}</span></td>
+                <td>
+                  <div class="flex-gap">
+                    <button class="btn btn-secondary btn-sm" onclick="openUserModal('${esc(u.User_ID)}')">Edit</button>
+                    ${u.Username !== "admin" ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Users_Roles','User_ID','${esc(u.User_ID)}')">Delete</button>` : ""}
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openUserModal(uid = "") {
+  const u = (DB.Users_Roles || []).find(x => x.User_ID === uid) || {
+    User_ID: genId("USR"), Name: "", Username: "", Password: "", Role_ID: "ROLE-02", Role_Name: "Sales Rep", Linked_Rep_ID: "", Status: "Active"
+  };
+  const roles = DB.Roles_Master || [];
+  openModal(uid ? "Edit User Access" : "Create User Account", `
+    <div class="grid-2">
+      <div class="form-group"><label>User ID</label><input id="u-id" class="form-control" value="${esc(u.User_ID)}" readonly /></div>
+      <div class="form-group"><label>Full Name *</label><input id="u-name" class="form-control" value="${esc(u.Name)}" /></div>
+      <div class="form-group"><label>Login Username *</label><input id="u-user" class="form-control" value="${esc(u.Username)}" /></div>
+      <div class="form-group"><label>Login Password *</label><input id="u-pass" class="form-control" value="${esc(u.Password)}" /></div>
+      <div class="form-group">
+        <label>Assigned Role (Controls Permissions)</label>
+        <select id="u-role" class="form-control">
+          ${roles.map(r => `<option value="${esc(r.Role_ID)}" ${u.Role_ID === r.Role_ID ? "selected" : ""}>${esc(r.Role_Name)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="u-stat" class="form-control">
+          <option value="Active" ${u.Status === "Active" ? "selected" : ""}>Active</option>
+          <option value="Disabled" ${u.Status !== "Active" ? "selected" : ""}>Disabled</option>
+        </select>
+      </div>
+    </div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUserAccount()">✓ Save User</button>
+    </div>
+  `);
+}
+
+async function saveUserAccount() {
+  const name = document.getElementById("u-name").value.trim();
+  const uname = document.getElementById("u-user").value.trim();
+  const pwd = document.getElementById("u-pass").value.trim();
+  if (!name || !uname || !pwd) return showToast("Name, Username, and Password are required");
+
+  const uid = document.getElementById("u-id").value;
+  const roleId = document.getElementById("u-role").value;
+  const roleObj = (DB.Roles_Master || []).find(r => r.Role_ID === roleId);
+
+  const rec = {
+    User_ID: uid,
+    Name: name,
+    Username: uname,
+    Password: pwd,
+    Role_ID: roleId,
+    Role_Name: roleObj ? roleObj.Role_Name : "Custom",
+    Custom_Permissions_JSON: "",
+    Linked_Rep_ID: uid,
+    Status: document.getElementById("u-stat").value
+  };
+  upsertLocal("Users_Roles", "User_ID", rec);
+  await apiPost({ action: "saveRecord", tab: "Users_Roles", record: rec });
+  closeModal();
+  renderView();
+  showToast("User Account Saved!");
+}
+
+/* ============================================================================
+   12. ALL 12 REPORTS
+   ============================================================================ */
+let REPORT_PERIOD = "all";
+let REPORT_DATE = todayISO();
+
+function renderReportView(el, repKey) {
+  const filterByDate = (dateStr) => {
+    const d = String(dateStr || "").slice(0, 10);
+    if (REPORT_PERIOD === "daily") return d === REPORT_DATE;
+    if (REPORT_PERIOD === "monthly") return d.slice(0, 7) === REPORT_DATE.slice(0, 7);
+    if (REPORT_PERIOD === "annual") return d.slice(0, 4) === REPORT_DATE.slice(0, 4);
+    return true;
+  };
+
+  let headers = [];
+  let rows = [];
+  let summaryVal = 0;
+  let summaryLabel = "Total Value";
+
+  if (repKey === "daily_cash_collections" || repKey === "monthly_cash_collections") {
+    const list = (DB.Collections || []).filter(c => c.Method === "Cash" && filterByDate(c.Date));
+    headers = ["Collection ID", "Date", "Invoice ID", "Shop / Customer", "Rep", "Method", "Amount"];
+    rows = list.map(c => [esc(c.Collection_ID), esc(c.Date), esc(c.Invoice_ID), esc(c.Customer_Name), esc(c.Rep_ID), esc(c.Method), fmtRs(c.Amount)]);
+    summaryVal = list.reduce((s, c) => s + Number(c.Amount || 0), 0);
+    summaryLabel = "Total Cash Collected";
+  } else if (repKey === "daily_credit_collections" || repKey === "monthly_credit_collections") {
+    const list = (DB.Collections || []).filter(c => c.Notes !== "Direct POS Cash" && c.Notes !== "Direct POS" && filterByDate(c.Date));
+    headers = ["Collection ID", "Date", "Invoice ID", "Customer", "Rep", "Method", "Notes", "Collected Amount"];
+    rows = list.map(c => [esc(c.Collection_ID), esc(c.Date), esc(c.Invoice_ID), esc(c.Customer_Name), esc(c.Rep_ID), esc(c.Method), esc(c.Notes), fmtRs(c.Amount)]);
+    summaryVal = list.reduce((s, c) => s + Number(c.Amount || 0), 0);
+    summaryLabel = "Total Credit Settlements";
+  } else if (repKey === "previous_grn_report") {
+    const list = (DB.GRN_History || []).filter(g => filterByDate(g.Date));
+    headers = ["GRN ID", "Date", "Supplier", "Ref Invoice", "Items", "Total Cost"];
+    rows = list.map(g => [esc(g.GRN_ID), esc(g.Date), esc(g.Supplier_Name), esc(g.Ref_Invoice), safeJSON(g.Items_JSON, []).length + " Items", fmtRs(g.Total_Cost)]);
+    summaryVal = list.reduce((s, g) => s + Number(g.Total_Cost || 0), 0);
+    summaryLabel = "Total Procurement Cost";
+  } else if (repKey === "previous_loading_report") {
+    const list = (DB.Van_Loadings || []).filter(l => filterByDate(l.Date));
+    headers = ["Loading ID", "Date", "Rep", "Vehicle", "Route", "Total Weight", "Status"];
+    rows = list.map(l => [esc(l.Loading_ID), esc(l.Date), esc(l.Rep_ID), esc(l.Vehicle_ID), esc(l.Route_ID || "-"), l.Total_Weight_Kg + " kg", esc(l.Status)]);
+    summaryVal = list.reduce((s, l) => s + Number(l.Total_Weight_Kg || 0), 0);
+    summaryLabel = "Total Weight Loaded (Kg)";
+  } else if (repKey === "previous_unloading_report") {
+    const list = (DB.Van_Unloadings || []).filter(u => filterByDate(u.Date));
+    headers = ["Unloading ID", "Loading ID", "Date", "Rep", "Vehicle", "Notes", "Verified By"];
+    rows = list.map(u => [esc(u.Unloading_ID), esc(u.Loading_ID), esc(u.Date), esc(u.Rep_ID), esc(u.Vehicle_ID), esc(u.Variance_Notes || "-"), esc(u.Verified_By)]);
+    summaryVal = list.length;
+    summaryLabel = "Total Unloadings Completed";
+  } else if (repKey === "shop_wise_invoice_report") {
+    const invs = (DB.Invoices || []).filter(i => filterByDate(i.Date));
+    const map = {};
+    invs.forEach(i => {
+      const k = i.Customer_Name || "Walk-in";
+      if (!map[k]) map[k] = { bills: 0, net: 0, paid: 0, due: 0 };
+      map[k].bills += 1;
+      map[k].net += Number(i.Net_Total || 0);
+      map[k].paid += Number(i.Paid_Amount || 0);
+      map[k].due += Number(i.Balance_Due || 0);
+    });
+    headers = ["Shop / Customer", "Total Bills", "Total Billed", "Total Paid", "Pending Credit Due"];
+    rows = Object.entries(map).map(([shop, v]) => [esc(shop), v.bills, fmtRs(v.net), fmtRs(v.paid), fmtRs(v.due)]);
+    summaryVal = invs.reduce((s, i) => s + Number(i.Net_Total || 0), 0);
+    summaryLabel = "Total Shop Revenue";
+  } else if (repKey === "item_wise_invoice_report") {
+    const invs = (DB.Invoices || []).filter(i => filterByDate(i.Date));
+    const map = {};
+    invs.forEach(i => {
+      safeJSON(i.Items_JSON, []).forEach(it => {
+        if (!map[it.Name]) map[it.Name] = { qty: 0, free: 0, rev: 0 };
+        map[it.Name].qty += Number(it.Qty || 0);
+        map[it.Name].free += Number(it.Free_Qty || 0);
+        map[it.Name].rev += Number(it.Total || 0);
+      });
+    });
+    headers = ["Product Name", "Sold Qty", "Free Issued Qty", "Total Sales Revenue"];
+    rows = Object.entries(map).map(([name, v]) => [esc(name), v.qty, v.free, fmtRs(v.rev)]);
+    summaryVal = Object.values(map).reduce((s, v) => s + v.rev, 0);
+    summaryLabel = "Total Item Sales";
+  } else if (repKey === "daily_return_report" || repKey === "monthly_return_report") {
+    const list = (DB.Returns_Log || []).filter(r => filterByDate(r.Date));
+    headers = ["Return ID", "Date", "Source", "Invoice Ref", "Rep", "Reason", "Return Value"];
+    rows = list.map(r => [esc(r.Return_ID), esc(r.Date), esc(r.Source), esc(r.Invoice_ID), esc(r.Rep_ID), esc(r.Reason), fmtRs(r.Total_Value)]);
+    summaryVal = list.reduce((s, r) => s + Number(r.Total_Value || 0), 0);
+    summaryLabel = "Total Return Value";
+  } else if (repKey === "free_issue_report") {
+    const invs = (DB.Invoices || []).filter(i => filterByDate(i.Date));
+    headers = ["Date", "Invoice ID", "Rep", "Shop", "Product", "Free Qty Issued"];
+    invs.forEach(i => {
+      safeJSON(i.Items_JSON, []).forEach(it => {
+        if (Number(it.Free_Qty || 0) > 0) {
+          rows.push([esc(i.Date), esc(i.Invoice_ID), esc(i.Rep_ID), esc(i.Customer_Name), esc(it.Name), it.Free_Qty]);
+          summaryVal += Number(it.Free_Qty || 0);
+        }
+      });
+    });
+    summaryLabel = "Total Free Issue Units";
+  }
+
+  const formattedSummary = summaryLabel.includes("Units") || summaryLabel.includes("Completed") || summaryLabel.includes("Kg")
+    ? summaryVal.toLocaleString()
+    : fmtRs(summaryVal);
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);">${summaryLabel} (${REPORT_PERIOD.toUpperCase()})</div>
+          <div style="font-size:24px;font-weight:800;color:var(--primary-dark);">${formattedSummary}</div>
+        </div>
+        <div class="flex-gap">
+          <div class="pill-bar">
+            <button class="filter-pill ${REPORT_PERIOD === "all" ? "active" : ""}" onclick="REPORT_PERIOD='all';renderView(false);">All</button>
+            <button class="filter-pill ${REPORT_PERIOD === "daily" ? "active" : ""}" onclick="REPORT_PERIOD='daily';renderView(false);">Daily</button>
+            <button class="filter-pill ${REPORT_PERIOD === "monthly" ? "active" : ""}" onclick="REPORT_PERIOD='monthly';renderView(false);">Monthly</button>
+            <button class="filter-pill ${REPORT_PERIOD === "annual" ? "active" : ""}" onclick="REPORT_PERIOD='annual';renderView(false);">Annual</button>
+          </div>
+          <input type="date" class="form-control" style="width:auto;" value="${REPORT_DATE}" onchange="REPORT_DATE=this.value;renderView(false);" />
+          <button class="btn btn-secondary btn-sm" onclick="exportTableCSV('rep-table', '${repKey}.csv')">⬇ CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="triggerPrint(document.getElementById('rep-print-wrap').innerHTML)">🖨 Print</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="rep-print-wrap">
+        <table id="rep-table">
+          <thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+          <tbody>
+            ${rows.length === 0 ? `<tr><td colspan="${headers.length}" style="text-align:center;color:var(--text-muted);padding:28px;">No records found for selected period.</td></tr>` :
+              rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   13. SHARED UTILITIES & KEYBOARD SHORTCUTS
+   ============================================================================ */
+function upsertLocal(tab, pk, rec) {
+  if (!DB[tab]) DB[tab] = [];
+  const idx = DB[tab].findIndex(x => String(x[pk]) === String(rec[pk]));
+  if (idx >= 0) DB[tab][idx] = rec;
+  else DB[tab].unshift(rec);
+  saveLocalDB();
+}
+
+async function deleteEntity(tab, pk, id) {
+  if (!confirm("Are you sure you want to delete this record?")) return;
+  DB[tab] = (DB[tab] || []).filter(x => String(x[pk]) !== String(id));
+  saveLocalDB();
+  await apiPost({ action: "deleteRecord", tab, id });
+  renderView();
+  showToast("Deleted!");
+}
+
+function filterTable(tableId, query) {
+  const q = query.toLowerCase();
+  const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+  rows.forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+function triggerPrint(htmlContent) {
+  const area = document.getElementById("print-area");
+  area.innerHTML = htmlContent;
+  area.style.display = "block";
+  window.print();
+  setTimeout(() => { area.style.display = "none"; }, 500);
+}
+
+function exportTableCSV(tableId, filename) {
+  const rows = Array.from(document.querySelectorAll(`#${tableId} tr`));
+  const csv = rows.map(r =>
+    Array.from(r.querySelectorAll("th, td"))
+      .map(c => `"${c.innerText.replace(/"/g, '""')}"`)
+      .join(",")
+  ).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (CURRENT_USER) {
+    enterApp();
+    if (API_CFG.apiUrl) syncFromBackend();
+  }
+});
+</script>
+</body>
+</html>
