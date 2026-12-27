@@ -466,25 +466,21 @@
         <label>Username</label>
         <div class="input-wrap">
           <span class="input-icon">👤</span>
-          <input type="text" id="login-user" class="form-control has-icon" value="admin" placeholder="e.g. admin" onkeydown="if(event.key==='Enter') handleLogin()" />
+          <input type="text" id="login-user" class="form-control has-icon" autocomplete="username" placeholder="e.g. admin" onkeydown="if(event.key==='Enter') handleLogin()" />
         </div>
       </div>
       <div class="form-group">
         <label>Password</label>
         <div class="input-wrap">
           <span class="input-icon">🔒</span>
-          <input type="password" id="login-pass" class="form-control has-icon" value="admin123" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleLogin()" />
+          <input type="password" id="login-pass" class="form-control has-icon" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleLogin()" />
           <button type="button" class="input-suffix-btn" onclick="toggleLoginPwd()">Show</button>
         </div>
       </div>
 
       <button class="btn btn-primary btn-block" id="btn-login" onclick="handleLogin()">Sign In to Dashboard →</button>
 
-      <div class="demo-chips">
-        <span class="demo-chip" onclick="fillDemoLogin('admin','admin123')">👑 Admin</span>
-        <span class="demo-chip" onclick="fillDemoLogin('nuwan','1234')">🚚 Sales Rep</span>
-        <span class="demo-chip" onclick="fillDemoLogin('kasun','1234')">📦 Storekeeper</span>
-      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-top:12px">Secure V2 workspace • online connection required</p>
 
       <div style="margin-top:18px;padding-top:15px;border-top:1px solid var(--border-soft);">
         <button class="btn btn-secondary btn-sm btn-block" onclick="toggleApiConfigLogin()">
@@ -496,7 +492,7 @@
             <input type="text" id="login-api-url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
           </div>
           <div class="form-group" style="margin-bottom:10px;">
-            <label>Google Sheet ID (Optional override)</label>
+            <label>Database ID (optional; must match server binding)</label>
             <input type="text" id="login-sheet-id" class="form-control" placeholder="Leave blank for bound sheet" />
           </div>
           <button class="btn btn-primary btn-sm btn-block" onclick="saveLoginApiConfig()">Save API Connection</button>
@@ -674,8 +670,12 @@ const STORAGE_KEY_CONFIG = "zorex_erp_api_cfg_v1";
 const STORAGE_KEY_DB = "zorex_erp_local_db_v1";
 const STORAGE_KEY_SESSION = "zorex_erp_session_v1";
 
-let API_CFG = JSON.parse(localStorage.getItem(STORAGE_KEY_CONFIG) || '{"apiUrl":"","sheetId":""}');
-let CURRENT_USER = JSON.parse(localStorage.getItem(STORAGE_KEY_SESSION) || "null");
+let API_CFG = {apiUrl:'',sheetId:''};
+try { API_CFG = {...API_CFG,...JSON.parse(localStorage.getItem(STORAGE_KEY_CONFIG)||'{}')}; } catch (_) {}
+// Remove legacy plaintext account/business cache. Sessions and business data are memory-only.
+try { localStorage.removeItem(STORAGE_KEY_DB); localStorage.removeItem(STORAGE_KEY_SESSION); } catch (_) {}
+let CURRENT_USER = null;
+let SESSION_TOKEN = '', SESSION_EXPIRES=0, SERVER_REVISION='', CONFIRMED_DB=null, PENDING_REQUEST=null, WRITE_BUSY=false, LOGIN_BUSY=false;
 let ACTIVE_MAIN = "dashboard";
 let ACTIVE_SUB = "dashboard";
 let EXPANDED_MAIN = "dashboard";
@@ -706,65 +706,18 @@ function getDefaultRoles() {
 }
 
 function getDefaultDB() {
-  return {
-    Roles_Master: getDefaultRoles(),
-    Users_Roles: [
-      { User_ID: "USR-001", Name: "System Admin", Username: "admin", Password: "admin123", Role_ID: "ROLE-01", Role_Name: "Administrator", Custom_Permissions_JSON: "", Linked_Rep_ID: "", Status: "Active" },
-      { User_ID: "USR-002", Name: "Nuwan Pradeep (Rep)", Username: "nuwan", Password: "1234", Role_ID: "ROLE-02", Role_Name: "Sales Rep", Custom_Permissions_JSON: "", Linked_Rep_ID: "USR-002", Status: "Active" },
-      { User_ID: "USR-003", Name: "Kasun Silva (Store)", Username: "kasun", Password: "1234", Role_ID: "ROLE-03", Role_Name: "Stockkeeper", Custom_Permissions_JSON: "", Linked_Rep_ID: "", Status: "Active" }
-    ],
-    System_Config: [
-      {
-        Config_Key: "INVOICE_TEMPLATE",
-        Config_Value: JSON.stringify({
-          companyName: "ZOREX DISTRIBUTION (PVT) LTD",
-          tagline: "Wholesale & Direct Van Supply",
-          address: "No. 45, Main Street, Colombo",
-          phone: "011-2345678 / 077-1234567",
-          paperWidth: "58mm",
-          showLogo: true,
-          showCustomerBalance: true,
-          footerNote: "Thank you for your business! Goods once sold will not be taken back."
-        })
-      }
-    ],
-    Products: [
-      { Product_ID: "PRD-001", SKU: "SKU-101", Name: "Anchor Full Cream 400g", Category: "Dairy", Unit: "Pkt", Weight_Kg: 0.4, Cost_Price: 980, Wholesale_Price: 1030, Retail_Price: 1080, Current_Stock: 250, Reorder_Level: 30, Status: "Active" },
-      { Product_ID: "PRD-002", SKU: "SKU-102", Name: "Maliban Cream Cracker 190g", Category: "Biscuits", Unit: "Pkt", Weight_Kg: 0.19, Cost_Price: 175, Wholesale_Price: 195, Retail_Price: 210, Current_Stock: 420, Reorder_Level: 50, Status: "Active" },
-      { Product_ID: "PRD-003", SKU: "SKU-103", Name: "Munchee Super Cream Cracker", Category: "Biscuits", Unit: "Pkt", Weight_Kg: 0.2, Cost_Price: 180, Wholesale_Price: 200, Retail_Price: 220, Current_Stock: 310, Reorder_Level: 40, Status: "Active" },
-      { Product_ID: "PRD-004", SKU: "SKU-104", Name: "Kotmale Fresh Milk 1L", Category: "Beverages", Unit: "Box", Weight_Kg: 1.0, Cost_Price: 410, Wholesale_Price: 445, Retail_Price: 480, Current_Stock: 180, Reorder_Level: 25, Status: "Active" },
-      { Product_ID: "PRD-005", SKU: "SKU-105", Name: "Ceylon Tea Gold 200g", Category: "Tea & Coffee", Unit: "Pkt", Weight_Kg: 0.2, Cost_Price: 340, Wholesale_Price: 375, Retail_Price: 410, Current_Stock: 210, Reorder_Level: 30, Status: "Active" }
-    ],
-    Customers: [
-      { Customer_ID: "CUS-001", Shop_Name: "Lanka Super Mart", Owner_Name: "Kasun Perera", Phone: "0771122334", Address: "Kandy Road, Kadawatha", Route_ID: "RT-01", Credit_Limit: 100000, Credit_Balance: 15450, Status: "Active" },
-      { Customer_ID: "CUS-002", Shop_Name: "City Bakers & Stores", Owner_Name: "Nimal Silva", Phone: "0714455667", Address: "Highlevel Rd, Nugegoda", Route_ID: "RT-02", Credit_Limit: 75000, Credit_Balance: 0, Status: "Active" },
-      { Customer_ID: "CUS-003", Shop_Name: "New Star Grocery", Owner_Name: "Chaminda Bandara", Phone: "0768899001", Address: "Negombo Rd, Wattala", Route_ID: "RT-01", Credit_Limit: 50000, Credit_Balance: 8500, Status: "Active" },
-      { Customer_ID: "CUS-004", Shop_Name: "Royal Mini Super", Owner_Name: "Dilshan Fernando", Phone: "0775544332", Address: "Galle Rd, Dehiwala", Route_ID: "RT-02", Credit_Limit: 120000, Credit_Balance: 12000, Status: "Active" }
-    ],
-    Drivers: [
-      { Driver_ID: "DRV-001", Name: "Saman Kumara", Phone: "0779988776", NIC: "881234567V", License_No: "B1234567", Status: "Active" },
-      { Driver_ID: "DRV-002", Name: "Ruwan Jayasinghe", Phone: "0712233445", NIC: "912345678V", License_No: "B7654321", Status: "Active" }
-    ],
-    Vehicles: [
-      { Vehicle_ID: "VEH-001", Vehicle_No: "WP LB-4582", Model: "Isuzu Elf 10.5ft", Max_Capacity_Kg: 1500, Assigned_Driver_ID: "DRV-001", Status: "Available" },
-      { Vehicle_ID: "VEH-002", Vehicle_No: "WP PK-8890", Model: "Toyota Hiace Van", Max_Capacity_Kg: 850, Assigned_Driver_ID: "DRV-002", Status: "Available" }
-    ],
-    Routes: [
-      { Route_ID: "RT-01", Route_Name: "Colombo North - Wattala", Area: "Wattala / Kadawatha", Assigned_Rep_ID: "USR-002", Customer_IDs_JSON: JSON.stringify(["CUS-001", "CUS-003"]), Status: "Active" },
-      { Route_ID: "RT-02", Route_Name: "Colombo South - Nugegoda", Area: "Nugegoda / Dehiwala", Assigned_Rep_ID: "USR-002", Customer_IDs_JSON: JSON.stringify(["CUS-002", "CUS-004"]), Status: "Active" }
-    ],
-    GRN_History: [],
-    Van_Loadings: [],
-    Van_Unloadings: [],
-    Invoices: [],
-    Collections: [],
-    Returns_Log: [],
-    Stock_Ledger: []
-  };
+  return Object.fromEntries(['Roles_Master','Users_Roles','System_Config','Products','Customers','Vehicles','Drivers','Routes','GRN_History','Van_Loadings','Van_Unloadings','Invoices','Collections','Returns_Log','Stock_Ledger'].map(t=>[t,[]]));
+}
+let DB=getDefaultDB();
+// Optimistic state is temporary only. Authoritative state is supplied by the server.
+function saveLocalDB() {}
+function restoreConfirmed(){DB=CONFIRMED_DB?structuredClone(CONFIRMED_DB):getDefaultDB();}
+function acceptData(res){
+  if(res.data){DB={...getDefaultDB(),...res.data}; CONFIRMED_DB=structuredClone(DB);}
+  if(res.revision!==undefined)SERVER_REVISION=String(res.revision);
+  if(res.user)CURRENT_USER=res.user;
 }
 
-let DB = JSON.parse(localStorage.getItem(STORAGE_KEY_DB) || "null") || getDefaultDB();
-function saveLocalDB() { localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(DB)); }
 
 /* ============================================================================
    3. HELPERS, PERMISSION RESOLVER & API CLIENT
@@ -780,8 +733,9 @@ function esc(val) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
-function todayISO() { return new Date().toISOString().slice(0, 10); }
-function genId(prefix) { return prefix + "-" + String(Date.now()).slice(-6); }
+function todayISO() { const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${parts.year}-${parts.month}-${parts.day}`; }
+function jsArg(v){return esc(JSON.stringify(String(v??"")));}
+function genId(prefix) { return prefix + "-" + crypto.randomUUID(); }
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -795,23 +749,7 @@ function safeJSON(str, fallback = []) {
 }
 
 function resolveUserPermissions(userObj) {
-  if (!userObj) return { isAdmin: false, tabs: [], actions: [] };
-  const isPrimaryAdmin =
-    String(userObj.Role_ID || "").toUpperCase() === "ROLE-01" ||
-    String(userObj.Role_Name || "").toLowerCase() === "administrator" ||
-    String(userObj.Username || "").toLowerCase() === "admin";
-
-  if (isPrimaryAdmin) {
-    return { isAdmin: true, tabs: ["*"], actions: ["view", "add", "edit", "delete", "print"] };
-  }
-  if (userObj.Custom_Permissions_JSON && String(userObj.Custom_Permissions_JSON).trim() !== "") {
-    return safeJSON(userObj.Custom_Permissions_JSON, { isAdmin: false, tabs: ["dashboard"], actions: ["view"] });
-  }
-  const role = (DB.Roles_Master || []).find(r => String(r.Role_ID) === String(userObj.Role_ID));
-  if (role && role.Permissions_JSON) {
-    return safeJSON(role.Permissions_JSON, { isAdmin: false, tabs: ["dashboard"], actions: ["view"] });
-  }
-  return userObj.permissions || { isAdmin: false, tabs: ["dashboard"], actions: ["view"] };
+  return userObj?.permissions || {isAdmin:false,tabs:[],actions:[]};
 }
 
 function canTab(tabId) {
@@ -827,69 +765,44 @@ function canAction(act) {
   return (p.actions || []).includes(act);
 }
 
-async function apiPost(payload) {
-  if (!API_CFG.apiUrl) return { success: true, offline: true };
+function validApiUrl(s){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(s||''));}
+async function wire(payload, config=API_CFG){
+  if(!validApiUrl(config.apiUrl))throw new Error('Configure a valid Apps Script /exec URL.');
+  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),120000);
+  try { const result=await fetch(config.apiUrl,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...payload,sheetId:config.sheetId||''}),signal:controller.signal,cache:'no-store'});
+    if(!result.ok)throw new Error('HTTP '+result.status);
+    return await result.json();
+  } finally {clearTimeout(timeout);}
+}
+function updateConnBadge(online){const dot=document.getElementById('conn-dot'),txt=document.getElementById('conn-text');dot.className=online?'dot':'dot demo';txt.textContent=online?'Google Sheets • verified':PENDING_REQUEST?'Uncertain write • sync required':'Offline • writes locked';}
+function rejectWrite(message){restoreConfirmed();updateConnBadge(false);showToast(message);throw new Error(message);}
+async function apiPost(payload){
+  if(!CURRENT_USER||!SESSION_TOKEN||Date.now()>=SESSION_EXPIRES) return rejectWrite('Sign in again before saving.');
+  if(WRITE_BUSY||PENDING_REQUEST)return rejectWrite('Previous operation pending. Click Sync Data before retrying.');
+  WRITE_BUSY=true;const request={...payload,token:SESSION_TOKEN,requestId:genId('REQ'),expectedRevision:SERVER_REVISION};
+  // Only retain the exact payload in memory if the response is uncertain; never persist passwords or business data.
+  PENDING_REQUEST=request;
   try {
-    const res = await fetch(API_CFG.apiUrl, {
-      method: "POST",
-      body: JSON.stringify({ ...payload, sheetId: API_CFG.sheetId || "" })
-    });
-    return await res.json();
-  } catch (err) {
-    showToast("Sync Warning: Saved locally (" + err.message + ")");
-    return { success: false, error: err.message };
-  }
+    let result;
+    try {result=await wire(request);}catch(err){return rejectWrite('Save status uncertain. Click Sync Data to safely retry the same request.');}
+    if(result.uncertain)return rejectWrite('Write outcome uncertain. Click Sync Data to reconcile.');
+    PENDING_REQUEST=null;
+    if(!result.success){ if(/session|authentication/i.test(result.error||'')) {await handleLogout(true);showToast('Session expired. Sign in again.');throw new Error('Session expired');} return rejectWrite(result.error||'Server rejected the operation.');}
+    acceptData(result);updateConnBadge(true);return result;
+  } finally {WRITE_BUSY=false;}
+}
+async function syncFromBackend(){
+  if(!CURRENT_USER||!SESSION_TOKEN||WRITE_BUSY)return;
+  WRITE_BUSY=true;
+  try{
+    if(PENDING_REQUEST){const retry=await wire(PENDING_REQUEST);if(retry.uncertain)throw new Error('Write outcome still uncertain');PENDING_REQUEST=null;if(retry.success){acceptData(retry);showToast('Previous request reconciled.');}else{showToast(retry.error||'Previous request rejected');restoreConfirmed();}}
+    const r=await wire({action:'getBootstrapData',token:SESSION_TOKEN,revision:SERVER_REVISION});
+    if(!r.success){if(/session|authentication/i.test(r.error||'')){await handleLogout(true);showToast('Session expired. Sign in again.');return;}throw new Error(r.error||'Sync rejected');}
+    acceptData(r);updateConnBadge(true);renderSidebar();renderView();showToast('Synced with Google Sheets');
+  }catch(e){restoreConfirmed();updateConnBadge(false);showToast('Sync failed: '+e.message);}
+  finally{WRITE_BUSY=false;}
 }
 
-async function syncFromBackend() {
-  if (!API_CFG.apiUrl) {
-    updateConnBadge();
-    showToast("Working in Local Demo Mode (Set API URL in Admin -> Database)");
-    renderSidebar();
-    renderView();
-    return;
-  }
-  showToast("Syncing with Google Sheets...");
-  try {
-    const url = `${API_CFG.apiUrl}?action=getBootstrapData&sheetId=${encodeURIComponent(API_CFG.sheetId || "")}`;
-    const res = await fetch(url);
-    const json = await res.json();
-    if (json.success && json.data) {
-      DB = { ...getDefaultDB(), ...json.data };
-      if (!DB.Roles_Master || DB.Roles_Master.length === 0) DB.Roles_Master = getDefaultRoles();
-      saveLocalDB();
-
-      if (CURRENT_USER) {
-        const freshUser = (DB.Users_Roles || []).find(u => String(u.User_ID) === String(CURRENT_USER.User_ID));
-        if (freshUser) CURRENT_USER = { ...CURRENT_USER, ...freshUser };
-        CURRENT_USER.permissions = resolveUserPermissions(CURRENT_USER);
-        localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(CURRENT_USER));
-      }
-
-      updateConnBadge(true);
-      showToast("Synced with Google Sheets!");
-      renderSidebar();
-      renderView();
-    } else {
-      showToast("Sync Error: " + (json.error || "Unknown error"));
-    }
-  } catch (err) {
-    updateConnBadge(false);
-    showToast("Connection failed: " + err.message);
-  }
-}
-
-function updateConnBadge(online) {
-  const dot = document.getElementById("conn-dot");
-  const txt = document.getElementById("conn-text");
-  if (API_CFG.apiUrl && online !== false) {
-    dot.className = "dot";
-    txt.textContent = "Google Sheets Live";
-  } else {
-    dot.className = "dot demo";
-    txt.textContent = API_CFG.apiUrl ? "Offline / Cached" : "Local Demo Mode";
-  }
-}
 
 /* ============================================================================
    4. AUTHENTICATION & SIDEBAR NAVIGATION
@@ -898,64 +811,36 @@ function toggleLoginPwd() {
   const inp = document.getElementById("login-pass");
   inp.type = inp.type === "password" ? "text" : "password";
 }
-function fillDemoLogin(u, p) {
-  document.getElementById("login-user").value = u;
-  document.getElementById("login-pass").value = p;
-  showToast(`Filled ${u} credentials — Click Sign In`);
-}
+
+
 function toggleApiConfigLogin() {
   const box = document.getElementById("login-api-box");
   box.style.display = box.style.display === "none" ? "block" : "none";
   document.getElementById("login-api-url").value = API_CFG.apiUrl || "";
   document.getElementById("login-sheet-id").value = API_CFG.sheetId || "";
 }
-function saveLoginApiConfig() {
-  API_CFG.apiUrl = document.getElementById("login-api-url").value.trim();
-  API_CFG.sheetId = extractSheetId(document.getElementById("login-sheet-id").value);
-  localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(API_CFG));
-  showToast("API Configuration Saved!");
-  document.getElementById("login-api-box").style.display = "none";
+function saveLoginApiConfig(){const url=document.getElementById('login-api-url').value.trim();if(!validApiUrl(url))return showToast('Enter a Google Apps Script /exec URL');API_CFG={apiUrl:url,sheetId:extractSheetId(document.getElementById('login-sheet-id').value)};localStorage.setItem(STORAGE_KEY_CONFIG,JSON.stringify(API_CFG));showToast('API configuration saved');document.getElementById('login-api-box').style.display='none';}
+async function handleLogin(){
+  if(LOGIN_BUSY)return;
+  const username=document.getElementById('login-user').value.trim().toLowerCase(),password=document.getElementById('login-pass').value;
+  if(!username||!password)return showToast('Enter username and password');
+  if(!validApiUrl(API_CFG.apiUrl)){toggleApiConfigLogin();return showToast('Set the V2 API URL first');}
+  LOGIN_BUSY=true;const button=document.getElementById('btn-login');button.disabled=true;button.textContent='Signing in…';
+  try {
+    const res=await wire({action:'login',username,password});
+    if(!res.success||!res.token||!res.version?.startsWith('2.'))throw new Error(res.error||'V2 backend required');
+    SESSION_TOKEN=res.token;SESSION_EXPIRES=res.expires;CURRENT_USER=res.user;SERVER_REVISION='';
+    const r=await wire({action:'getBootstrapData',token:SESSION_TOKEN});if(!r.success)throw new Error(r.error||'Database connection rejected');
+    acceptData(r);document.getElementById('login-pass').value='';enterApp();updateConnBadge(true);
+  }catch(err){SESSION_TOKEN='';CURRENT_USER=null;DB=getDefaultDB();CONFIRMED_DB=null;showToast(err.message);}
+  finally{LOGIN_BUSY=false;button.disabled=false;button.textContent='Sign In to Dashboard →';}
 }
-
-async function handleLogin() {
-  const uname = document.getElementById("login-user").value.trim().toLowerCase();
-  const pwd = document.getElementById("login-pass").value.trim();
-  if (!uname || !pwd) return showToast("Enter username and password");
-
-  if (API_CFG.apiUrl) {
-    document.getElementById("btn-login").textContent = "Signing in...";
-    const res = await apiPost({ action: "login", username: uname, password: pwd });
-    document.getElementById("btn-login").textContent = "Sign In to Dashboard →";
-    if (res.success && res.user) {
-      CURRENT_USER = res.user;
-      CURRENT_USER.permissions = resolveUserPermissions(CURRENT_USER);
-      localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(CURRENT_USER));
-      enterApp();
-      syncFromBackend();
-      return;
-    } else if (res.error) {
-      return showToast(res.error);
-    }
-  }
-
-  const u = (DB.Users_Roles || []).find(x => String(x.Username).toLowerCase() === uname && String(x.Password) === pwd);
-  if (!u) return showToast("Invalid Username or Password!");
-  if (u.Status !== "Active") return showToast("User account is disabled.");
-
-  CURRENT_USER = {
-    User_ID: u.User_ID, Name: u.Name, Username: u.Username,
-    Role_ID: u.Role_ID, Role_Name: u.Role_Name, Linked_Rep_ID: u.Linked_Rep_ID
-  };
-  CURRENT_USER.permissions = resolveUserPermissions(CURRENT_USER);
-  localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(CURRENT_USER));
-  enterApp();
-}
-
-function handleLogout() {
-  CURRENT_USER = null;
-  localStorage.removeItem(STORAGE_KEY_SESSION);
-  document.getElementById("app-shell").style.display = "none";
-  document.getElementById("login-screen").style.display = "flex";
+async function handleLogout(force=false){
+  if(!force&&PENDING_REQUEST&&!confirm('A write may still be pending. Sync before signing out, or confirm to discard the local retry information.'))return;
+  const token=SESSION_TOKEN;SESSION_TOKEN='';SESSION_EXPIRES=0;SERVER_REVISION='';CURRENT_USER=null;CONFIRMED_DB=null;PENDING_REQUEST=null;DB=getDefaultDB();
+  document.getElementById('view-container').textContent='';document.getElementById('modal-body').textContent='';closeModal();
+  document.getElementById('app-shell').style.display='none';document.getElementById('login-screen').style.display='flex';document.getElementById('login-pass').value='';
+  if(token&&!force){try{await wire({action:'logout',token});}catch(_){}}
 }
 
 function renderTopbarQuickLinks() {
@@ -1131,7 +1016,8 @@ function renderView(animate = true) {
    ============================================================================ */
 let dashCatPeriod = "all";
 function renderDashboard(el) {
-  const invoices = DB.Invoices || [];
+  const salesAllowed=resolveUserPermissions(CURRENT_USER).isAdmin||canTab("sales_invoice")||canTab("direct_sale_invoice");
+  const invoices = (DB.Invoices || []).filter(x=>x.Status!=="Void");
   const products = DB.Products || [];
   const collections = DB.Collections || [];
   const loadings = DB.Van_Loadings || [];
@@ -1144,7 +1030,7 @@ function renderDashboard(el) {
   });
 
   let totalSales = 0;
-  let totalCost = 0;
+  let totalCost = 0, missingCost = false;
   const catSales = {};
   const custSales = {};
   const prodSales = {};
@@ -1153,21 +1039,22 @@ function renderDashboard(el) {
   invoices.forEach(inv => {
     const net = Number(inv.Net_Total || 0);
     totalSales += net;
-    custSales[inv.Customer_Name || "Walk-in"] = (custSales[inv.Customer_Name || "Walk-in"] || 0) + net;
+    if(inv.Cost_Total!==undefined&&inv.Cost_Total!==''&&Number.isFinite(Number(inv.Cost_Total)))totalCost+=Number(inv.Cost_Total);else missingCost=true;
+    const ck=(inv.Customer_Name||"Walk-in")+" ["+(inv.Customer_ID||"WALK-IN")+"]";custSales[ck]=(custSales[ck]||0)+net;
 
     const invDate = new Date(inv.Date || todayISO());
     const diffDays = (now - invDate) / (1000 * 3600 * 24);
     const inCatFilter =
       dashCatPeriod === "all" ||
-      (dashCatPeriod === "week" && diffDays <= 7) ||
-      (dashCatPeriod === "month" && diffDays <= 31);
+      (dashCatPeriod === "week" && diffDays >= 0 && diffDays <= 7) ||
+      (dashCatPeriod === "month" && diffDays >= 0 && diffDays <= 31);
 
     safeJSON(inv.Items_JSON, []).forEach(it => {
       const qty = Number(it.Qty || 0);
       const freeQty = Number(it.Free_Qty || 0);
       const lineTotal = Number(it.Total || 0);
-      totalCost += (qty + freeQty) * (prodCostMap[it.Product_ID] || 0);
-      prodSales[it.Name] = (prodSales[it.Name] || 0) + lineTotal;
+      // Historical cost is read from immutable invoice Cost_Total, not current product prices.
+      const pk=(it.Name||"Product")+" ["+(it.Product_ID||"unknown")+"]";prodSales[pk]=(prodSales[pk]||0)+lineTotal;
 
       if (inCatFilter) {
         const cat = prodCatMap[it.Product_ID] || "Other";
@@ -1176,14 +1063,14 @@ function renderDashboard(el) {
     });
   });
 
-  const grossProfit = Math.max(0, totalSales - totalCost);
-  const netProfit = grossProfit;
-  const marginPct = totalSales > 0 ? ((grossProfit / totalSales) * 100).toFixed(2) : "0.00";
+  const grossProfit = !salesAllowed||missingCost ? null : totalSales-totalCost;
+  const netProfit = null; // Expenses and complete return adjustments are not recorded by this schema.
+  const marginPct = grossProfit===null ? "N/A" : totalSales>0 ? ((grossProfit/totalSales)*100).toFixed(2)+"%" : "0.00%";
   const totalCollected = collections.reduce((s, c) => s + Number(c.Amount || 0), 0);
 
   const catEntries = Object.entries(catSales).sort((a, b) => b[1] - a[1]).slice(0, 4);
   if (catEntries.length === 0) {
-    catEntries.push(["Dairy", 0], ["Biscuits", 0], ["Beverages", 0], ["Tea & Coffee", 0]);
+    catEntries.push(["No category sales", 0]);
   }
   const maxCatVal = Math.max(...catEntries.map(c => c[1]), 1);
   const arcColors = ["#0EA5E9", "#38BDF8", "#2DD4BF", "#10B981"];
@@ -1193,7 +1080,7 @@ function renderDashboard(el) {
   catEntries.forEach(([catName, val], idx) => {
     const r = radii[idx];
     const circ = 2 * Math.PI * r;
-    const pct = Math.min(0.82, Math.max(0.18, (val / maxCatVal) * 0.78));
+    const pct = Math.min(0.78, Math.max(0, (val / maxCatVal) * 0.78));
     const dash = (circ * pct).toFixed(1);
     arcsSvg += `
       <circle cx="105" cy="100" r="${r}" fill="none" stroke="#F1F5F9" stroke-width="8" stroke-linecap="round"
@@ -1207,11 +1094,11 @@ function renderDashboard(el) {
   const loadedCount = loadings.reduce((s, l) => s + safeJSON(l.Items_JSON, []).reduce((a, b) => a + Number(b.Qty || 0), 0), 0);
   const soldUnits = invoices.reduce((s, i) => s + safeJSON(i.Items_JSON, []).reduce((a, b) => a + Number(b.Qty || 0), 0), 0);
   const funnelStages = [
-    { label: "Loaded Units", val: loadedCount, pct: 100, h: 132 },
-    { label: "Invoices", val: invoices.length, pct: 75, h: 104 },
-    { label: "Units Sold", val: soldUnits, pct: 58, h: 84 },
-    { label: "Collections", val: collections.length, pct: 42, h: 66 },
-    { label: "Settled", val: invoices.filter(i => Number(i.Balance_Due || 0) === 0).length, pct: 32, h: 52 }
+    { label: "Loaded Units", val: loadedCount },
+    { label: "Invoices", val: invoices.length },
+    { label: "Units Sold", val: soldUnits },
+    { label: "Collections", val: collections.length },
+    { label: "Settled", val: invoices.filter(i => Number(i.Balance_Due || 0) === 0).length }
   ];
 
   const topCust = Object.entries(custSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -1220,26 +1107,27 @@ function renderDashboard(el) {
   const maxProd = Math.max(...topProd.map(x => x[1]), 1);
 
   el.innerHTML = `
+    ${resolveUserPermissions(CURRENT_USER).isAdmin?"":`<div class="card" style="padding:12px;margin-bottom:12px">Dashboard limited to your authorized records; not company-wide totals.</div>`}
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-top"><span>Profit and Loss</span><span class="kpi-badge-ico">📈</span></div>
-        <div class="kpi-val">${fmtRs(netProfit)}</div>
-        <div class="kpi-foot"><span>Net operational gain</span><span class="trend-badge">↑ +18.4%</span></div>
+        <div class="kpi-top"><span>Net Profit (not tracked)</span><span class="kpi-badge-ico">📈</span></div>
+        <div class="kpi-val">${netProfit===null?"N/A":fmtRs(netProfit)}</div>
+        <div class="kpi-foot"><span>Expenses not tracked</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span>Total Gross Profit</span><span class="kpi-badge-ico">💰</span></div>
-        <div class="kpi-val">${fmtRs(grossProfit)}</div>
-        <div class="kpi-foot"><span>Collected: ${fmtRs(totalCollected)}</span><span class="trend-badge">↑ +24.2%</span></div>
+        <div class="kpi-val">${grossProfit===null?"N/A":fmtRs(grossProfit)}</div>
+        <div class="kpi-foot"><span>Collected: ${fmtRs(totalCollected)}</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span>Total Sales</span><span class="kpi-badge-ico">🧾</span></div>
-        <div class="kpi-val">${fmtRs(totalSales)}</div>
-        <div class="kpi-foot"><span>${invoices.length} Total Invoices</span><span class="trend-badge">↑ +14.8%</span></div>
+        <div class="kpi-val">${salesAllowed?fmtRs(totalSales):"Restricted"}</div>
+        <div class="kpi-foot"><span>${invoices.length} Total Invoices</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span>Gross Profit Margin</span><span class="kpi-badge-ico">🎯</span></div>
-        <div class="kpi-val">${marginPct}%</div>
-        <div class="kpi-foot"><span>Target: 25.00%</span><span class="trend-badge">↑ +4.2%</span></div>
+        <div class="kpi-val">${marginPct}</div>
+        <div class="kpi-foot"><span>Based on recorded invoice costs</span></div>
       </div>
     </div>
 
@@ -1249,8 +1137,8 @@ function renderDashboard(el) {
           <div class="card-title">◔ Sales by Item Category</div>
           <select class="form-control" style="width:auto;padding:5px 10px;font-size:12px;" onchange="dashCatPeriod=this.value;renderView();">
             <option value="all" ${dashCatPeriod === "all" ? "selected" : ""}>All Time</option>
-            <option value="month" ${dashCatPeriod === "month" ? "selected" : ""}>Last Month</option>
-            <option value="week" ${dashCatPeriod === "week" ? "selected" : ""}>Last Week</option>
+            <option value="month" ${dashCatPeriod === "month" ? "selected" : ""}>Last 31 Days</option>
+            <option value="week" ${dashCatPeriod === "week" ? "selected" : ""}>Last 7 Days</option>
           </select>
         </div>
         <div style="display:flex;flex-direction:column;align-items:center;">
@@ -1270,16 +1158,15 @@ function renderDashboard(el) {
 
       <div class="card" style="margin-bottom:0;">
         <div class="card-header">
-          <div class="card-title">▽ Van Sales & Collection Pipeline</div>
-          <span class="badge badge-blue">Live Sync</span>
+          <div class="card-title">▽ Van Sales & Collection Counts</div>
+          <span class="badge badge-blue">Last confirmed data</span>
         </div>
         <div class="funnel-wrap">
           ${funnelStages.map(st => `
             <div class="funnel-col">
               <div class="funnel-lbl">${st.label}</div>
               <div class="funnel-num">${st.val}</div>
-              <div class="funnel-bar" style="height:${st.h}px;"></div>
-              <div class="funnel-pct">${st.pct}%</div>
+              <div class="funnel-pct">Count</div>
             </div>
           `).join("")}
         </div>
@@ -1293,7 +1180,7 @@ function renderDashboard(el) {
           <span style="font-size:12px;color:var(--text-muted);font-weight:600;">By Revenue</span>
         </div>
         ${topCust.length === 0 ? `<div class="empty-state" style="padding:20px;"><p style="margin:0;">No customer sales recorded yet.</p></div>` : topCust.map(([name, val], idx) => {
-          const w = Math.max(36, Math.round((val / maxCust) * 100));
+          const w = Math.max(0, Math.round((val / maxCust) * 100));
           return `
             <div class="rank-row">
               <div class="rank-num">${idx + 1}</div>
@@ -1313,7 +1200,7 @@ function renderDashboard(el) {
           <span style="font-size:12px;color:var(--text-muted);font-weight:600;">By Sales Value</span>
         </div>
         ${topProd.length === 0 ? `<div class="empty-state" style="padding:20px;"><p style="margin:0;">No product sales recorded yet.</p></div>` : topProd.map(([name, val], idx) => {
-          const w = Math.max(36, Math.round((val / maxProd) * 100));
+          const w = Math.max(0, Math.round((val / maxProd) * 100));
           return `
             <div class="rank-row">
               <div class="rank-num">${idx + 1}</div>
@@ -1399,8 +1286,8 @@ function renderCustomers(el) {
                 </td>
                 <td>
                   <div class="flex-gap">
-                    ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openCustomerModal('${esc(c.Customer_ID)}')">Edit</button>` : ""}
-                    ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Customers','Customer_ID','${esc(c.Customer_ID)}')">Delete</button>` : ""}
+                    ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openCustomerModal(${jsArg(c.Customer_ID)})">Edit</button>` : ""}
+                    ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Customers','Customer_ID',${jsArg(c.Customer_ID)})">Delete</button>` : ""}
                   </div>
                 </td>
               </tr>`;
@@ -1424,7 +1311,7 @@ function openCustomerModal(id = "") {
       <div class="form-group"><label>Shop Name *</label><input id="f-cshop" class="form-control" value="${esc(c.Shop_Name)}" placeholder="e.g. Lanka Super Mart" /></div>
       <div class="form-group"><label>Owner Name</label><input id="f-cowner" class="form-control" value="${esc(c.Owner_Name)}" placeholder="e.g. Kasun Perera" /></div>
       <div class="form-group"><label>Phone</label><input id="f-cphone" class="form-control" value="${esc(c.Phone)}" placeholder="077XXXXXXX" /></div>
-      <div class="form-group"><label>Credit Limit (Rs.)</label><input type="number" id="f-climit" class="form-control" value="${c.Credit_Limit}" /></div>
+      <div class="form-group"><label>Credit Limit (Rs.)</label><input type="number" id="f-climit" class="form-control" value="${esc(c.Credit_Limit)}" /></div>
     </div>
     <div class="form-group"><label>Address</label><input id="f-caddr" class="form-control" value="${esc(c.Address)}" placeholder="Street, Town" /></div>
     <div style="text-align:right;margin-top:16px;">
@@ -1448,7 +1335,7 @@ async function saveCustomer() {
     Route_ID: document.getElementById("f-croute").value,
     Credit_Limit: Number(document.getElementById("f-climit").value || 0),
     Credit_Balance: existing ? existing.Credit_Balance : 0,
-    Status: "Active"
+    Status: existing?.Status || "Active"
   };
   upsertLocal("Customers", "Customer_ID", rec);
   await apiPost({ action: "saveRecord", tab: "Customers", record: rec });
@@ -1480,7 +1367,7 @@ function renderPriceList(el) {
       </div>
 
       <div class="pill-bar" style="margin-bottom:14px;">
-        ${cats.map(c => `<button class="filter-pill ${PL_CAT_FILTER === c ? "active" : ""}" onclick="PL_CAT_FILTER='${esc(c)}';renderView();">${esc(c)}</button>`).join("")}
+        ${cats.map(c => `<button class="filter-pill ${PL_CAT_FILTER === c ? "active" : ""}" onclick="PL_CAT_FILTER=${jsArg(c)};renderView();">${esc(c)}</button>`).join("")}
       </div>
 
       <div class="table-wrap">
@@ -1498,9 +1385,9 @@ function renderPriceList(el) {
                 <td><b>${esc(p.SKU)}</b></td>
                 <td><b>${esc(p.Name)}</b></td>
                 <td><span class="badge badge-blue">${esc(p.Category)}</span></td>
-                <td><input type="number" class="form-control pl-cost" data-id="${esc(p.Product_ID)}" value="${p.Cost_Price}" style="width:125px;" oninput="updatePlMarginRow('${esc(p.Product_ID)}')" /></td>
-                <td><input type="number" class="form-control pl-whole" data-id="${esc(p.Product_ID)}" value="${p.Wholesale_Price}" style="width:125px;" oninput="updatePlMarginRow('${esc(p.Product_ID)}')" /></td>
-                <td><input type="number" class="form-control pl-retail" data-id="${esc(p.Product_ID)}" value="${p.Retail_Price}" style="width:125px;" /></td>
+                <td><input type="number" class="form-control pl-cost" data-id="${esc(p.Product_ID)}" value="${esc(p.Cost_Price)}" style="width:125px;" oninput="updatePlMarginRow(${jsArg(p.Product_ID)})" /></td>
+                <td><input type="number" class="form-control pl-whole" data-id="${esc(p.Product_ID)}" value="${esc(p.Wholesale_Price)}" style="width:125px;" oninput="updatePlMarginRow(${jsArg(p.Product_ID)})" /></td>
+                <td><input type="number" class="form-control pl-retail" data-id="${esc(p.Product_ID)}" value="${esc(p.Retail_Price)}" style="width:125px;" /></td>
                 <td><span id="pl-m-${esc(p.Product_ID)}" class="badge ${whole - cost >= 0 ? "badge-green" : "badge-red"}">+${fmtRs(whole - cost)} (${margin}%)</span></td>
               </tr>`;
             }).join("")}
@@ -1602,6 +1489,7 @@ function buildThermalHTML(tpl, sampleInv) {
   return `
     <div class="${cls}">
       <div class="t-center">
+        ${sampleInv.Status==="Void"?'<div style="font-size:18px;font-weight:900">VOID – NOT A VALID INVOICE</div>':""}
         <div style="font-weight:900;font-size:15px;">${esc(tpl.companyName || "ZOREX")}</div>
         ${tpl.tagline ? `<div>${esc(tpl.tagline)}</div>` : ""}
         <div>${esc(tpl.address || "")}</div>
@@ -1617,7 +1505,7 @@ function buildThermalHTML(tpl, sampleInv) {
         <div style="margin:4px 0;">
           <div>${esc(it.Name)}</div>
           <div class="t-row">
-            <span>${it.Qty} ${it.Free_Qty ? `(+${it.Free_Qty} Free)` : ""} x ${Number(it.Price).toFixed(2)}</span>
+            <span>${esc(it.Qty)} ${it.Free_Qty ? `(+${esc(it.Free_Qty)} Free)` : ""} x ${Number(it.Price).toFixed(2)}</span>
             <b>${Number(it.Total).toFixed(2)}</b>
           </div>
         </div>
@@ -1693,7 +1581,7 @@ function renderProducts(el) {
       </div>
 
       <div class="pill-bar" style="margin-bottom:14px;">
-        ${cats.map(c => `<button class="filter-pill ${PROD_CAT_FILTER === c ? "active" : ""}" onclick="PROD_CAT_FILTER='${esc(c)}';renderView();">${esc(c)}</button>`).join("")}
+        ${cats.map(c => `<button class="filter-pill ${PROD_CAT_FILTER === c ? "active" : ""}" onclick="PROD_CAT_FILTER=${jsArg(c)};renderView();">${esc(c)}</button>`).join("")}
       </div>
 
       <div class="table-wrap">
@@ -1712,15 +1600,15 @@ function renderProducts(el) {
                   <div style="font-size:11.5px;color:var(--text-muted);">${esc(p.SKU)} • ${esc(p.Product_ID)}</div>
                 </td>
                 <td><span class="badge badge-blue">${esc(p.Category)}</span></td>
-                <td>${p.Weight_Kg} kg</td>
+                <td>${esc(p.Weight_Kg)} kg</td>
                 <td>${fmtRs(p.Cost_Price)}</td>
                 <td><b>${fmtRs(p.Wholesale_Price)}</b></td>
                 <td>${fmtRs(p.Retail_Price)}</td>
                 <td><span class="badge ${low ? "badge-red" : "badge-green"}">${stk} ${esc(p.Unit)}</span></td>
                 <td>
                   <div class="flex-gap">
-                    ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openProductModal('${esc(p.Product_ID)}')">Edit</button>` : ""}
-                    ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Products','Product_ID','${esc(p.Product_ID)}')">Delete</button>` : ""}
+                    ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openProductModal(${jsArg(p.Product_ID)})">Edit</button>` : ""}
+                    ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Products','Product_ID',${jsArg(p.Product_ID)})">Delete</button>` : ""}
                   </div>
                 </td>
               </tr>`;
@@ -1744,11 +1632,11 @@ function openProductModal(id = "") {
       <div class="form-group"><label>Product Name *</label><input id="p-name" class="form-control" value="${esc(p.Name)}" placeholder="e.g. Anchor 400g" /></div>
       <div class="form-group"><label>Category</label><input id="p-cat" class="form-control" value="${esc(p.Category)}" /></div>
       <div class="form-group"><label>Unit</label><input id="p-unit" class="form-control" value="${esc(p.Unit)}" /></div>
-      <div class="form-group"><label>Unit Weight (Kg)</label><input type="number" step="0.01" id="p-wt" class="form-control" value="${p.Weight_Kg}" /></div>
-      <div class="form-group"><label>Cost Price (Rs.)</label><input type="number" id="p-cost" class="form-control" value="${p.Cost_Price}" /></div>
-      <div class="form-group"><label>Wholesale / Rep Price (Rs.)</label><input type="number" id="p-whole" class="form-control" value="${p.Wholesale_Price}" /></div>
-      <div class="form-group"><label>Retail / POS Price (Rs.)</label><input type="number" id="p-retail" class="form-control" value="${p.Retail_Price}" /></div>
-      <div class="form-group"><label>Opening / Current Stock</label><input type="number" id="p-stock" class="form-control" value="${p.Current_Stock}" /></div>
+      <div class="form-group"><label>Unit Weight (Kg)</label><input type="number" step="0.01" id="p-wt" class="form-control" value="${esc(p.Weight_Kg)}" /></div>
+      <div class="form-group"><label>Cost Price (Rs.)</label><input type="number" id="p-cost" class="form-control" value="${esc(p.Cost_Price)}" /></div>
+      <div class="form-group"><label>Wholesale / Rep Price (Rs.)</label><input type="number" id="p-whole" class="form-control" value="${esc(p.Wholesale_Price)}" /></div>
+      <div class="form-group"><label>Retail / POS Price (Rs.)</label><input type="number" id="p-retail" class="form-control" value="${esc(p.Retail_Price)}" /></div>
+      <div class="form-group"><label>Opening / Current Stock</label><input type="number" id="p-stock" class="form-control" value="${esc(p.Current_Stock)}"  readonly title="Use GRN for opening stock and incoming stock" /></div>
     </div>
     <div style="text-align:right;margin-top:14px;">
       <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
@@ -1770,9 +1658,9 @@ async function saveProduct() {
     Cost_Price: Number(document.getElementById("p-cost").value || 0),
     Wholesale_Price: Number(document.getElementById("p-whole").value || 0),
     Retail_Price: Number(document.getElementById("p-retail").value || 0),
-    Current_Stock: Number(document.getElementById("p-stock").value || 0),
-    Reorder_Level: 20,
-    Status: "Active"
+    Current_Stock: Number(DB.Products.find(x=>x.Product_ID===document.getElementById("p-id").value)?.Current_Stock || 0),
+    Reorder_Level: DB.Products.find(x=>x.Product_ID===document.getElementById("p-id").value)?.Reorder_Level ?? 20,
+    Status: DB.Products.find(x=>x.Product_ID===document.getElementById("p-id").value)?.Status || "Active"
   };
   upsertLocal("Products", "Product_ID", rec);
   await apiPost({ action: "saveRecord", tab: "Products", record: rec });
@@ -1802,13 +1690,13 @@ function renderVehicles(el) {
                 <div style="font-size:17px;font-weight:800;">${esc(v.Vehicle_No)}</div>
                 <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">${esc(v.Model)} • ${esc(v.Vehicle_ID)}</div>
                 <div style="background:#F8FAFC;padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:14px;">
-                  <div class="flex-between" style="margin-bottom:4px;"><span style="color:var(--text-muted);">Max Capacity:</span><b>${v.Max_Capacity_Kg} Kg</b></div>
+                  <div class="flex-between" style="margin-bottom:4px;"><span style="color:var(--text-muted);">Max Capacity:</span><b>${esc(v.Max_Capacity_Kg)} Kg</b></div>
                   <div class="flex-between"><span style="color:var(--text-muted);">Default Driver:</span><b>${drv ? esc(drv.Name) : "Unassigned"}</b></div>
                 </div>
               </div>
               <div class="flex-gap" style="justify-content:flex-end;">
-                ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openVehicleModal('${esc(v.Vehicle_ID)}')">Edit</button>` : ""}
-                ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Vehicles','Vehicle_ID','${esc(v.Vehicle_ID)}')">Delete</button>` : ""}
+                ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openVehicleModal(${jsArg(v.Vehicle_ID)})">Edit</button>` : ""}
+                ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Vehicles','Vehicle_ID',${jsArg(v.Vehicle_ID)})">Delete</button>` : ""}
               </div>
             </div>`;
         }).join("")}
@@ -1827,7 +1715,7 @@ function openVehicleModal(id = "") {
       <div class="form-group"><label>Vehicle ID</label><input id="v-id" class="form-control" value="${esc(v.Vehicle_ID)}" readonly /></div>
       <div class="form-group"><label>Vehicle Number *</label><input id="v-no" class="form-control" value="${esc(v.Vehicle_No)}" placeholder="e.g. WP LB-4582" /></div>
       <div class="form-group"><label>Model / Type</label><input id="v-mod" class="form-control" value="${esc(v.Model)}" placeholder="e.g. Isuzu Elf" /></div>
-      <div class="form-group"><label>Max Load Capacity (Kg)</label><input type="number" id="v-cap" class="form-control" value="${v.Max_Capacity_Kg}" /></div>
+      <div class="form-group"><label>Max Load Capacity (Kg)</label><input type="number" id="v-cap" class="form-control" value="${esc(v.Max_Capacity_Kg)}" /></div>
       <div class="form-group"><label>Default Driver</label><select id="v-drv" class="form-control"><option value="">-- None --</option>${drvOpts}</select></div>
       <div class="form-group"><label>Status</label><select id="v-stat" class="form-control"><option ${v.Status==="Available"?"selected":""}>Available</option><option ${v.Status==="Maintenance"?"selected":""}>Maintenance</option></select></div>
     </div>
@@ -1880,8 +1768,8 @@ function renderDrivers(el) {
               </div>
             </div>
             <div class="flex-gap" style="justify-content:flex-end;">
-              ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openDriverModal('${esc(d.Driver_ID)}')">Edit</button>` : ""}
-              ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Drivers','Driver_ID','${esc(d.Driver_ID)}')">Delete</button>` : ""}
+              ${canAction("edit") ? `<button class="btn btn-secondary btn-sm" onclick="openDriverModal(${jsArg(d.Driver_ID)})">Edit</button>` : ""}
+              ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Drivers','Driver_ID',${jsArg(d.Driver_ID)})">Delete</button>` : ""}
             </div>
           </div>
         `).join("")}
@@ -1951,14 +1839,14 @@ function renderDirectSalePOS(el) {
           </div>
         </div>
         <div class="pill-bar" style="margin-bottom:12px;">
-          ${cats.map(c => `<button class="filter-pill ${POS_CAT_FILTER === c ? "active" : ""}" onclick="POS_CAT_FILTER='${esc(c)}';renderView(false);">${esc(c)}</button>`).join("")}
+          ${cats.map(c => `<button class="filter-pill ${POS_CAT_FILTER === c ? "active" : ""}" onclick="POS_CAT_FILTER=${jsArg(c)};renderView(false);">${esc(c)}</button>`).join("")}
         </div>
         <div id="pos-prod-grid" class="grid-2" style="max-height:470px;overflow-y:auto;padding-right:4px;">
           ${prods.map(p => `
-            <div class="pos-item-card" data-search="${esc((p.Name + " " + p.SKU).toLowerCase())}" onclick="addToPosCart('${esc(p.Product_ID)}')">
+            <div class="pos-item-card" data-search="${esc((p.Name + " " + p.SKU).toLowerCase())}" onclick="addToPosCart(${jsArg(p.Product_ID)})">
               <div class="flex-between">
                 <span class="badge badge-blue">${esc(p.SKU)}</span>
-                <span style="font-size:11.5px;font-weight:700;color:${Number(p.Current_Stock) > 0 ? "#15803D" : "#EF4444"};">Stock: ${p.Current_Stock}</span>
+                <span style="font-size:11.5px;font-weight:700;color:${Number(p.Current_Stock) > 0 ? "#15803D" : "#EF4444"};">Stock: ${esc(p.Current_Stock)}</span>
               </div>
               <div style="font-weight:700;margin:7px 0 3px;font-size:13.5px;">${esc(p.Name)}</div>
               <div class="flex-between">
@@ -2026,10 +1914,10 @@ function filterPosItems(q) {
 
 function addToPosCart(pid) {
   const prod = DB.Products.find(p => p.Product_ID === pid);
-  if (!prod || Number(prod.Current_Stock) <= 0) return showToast("Out of warehouse stock!");
+  if (!prod || prod.Status!=="Active" || Number(prod.Current_Stock) <= 0) return showToast("Out of warehouse stock!");
   const existing = POS_CART.find(x => x.Product_ID === pid);
   if (existing) {
-    if (existing.Qty + 1 > Number(prod.Current_Stock)) return showToast("Exceeds available stock!");
+    if (existing.Qty + existing.Free_Qty + 1 > Number(prod.Current_Stock)) return showToast("Exceeds available stock!");
     existing.Qty += 1;
   } else {
     POS_CART.push({ Product_ID: pid, Name: prod.Name, Price: Number(prod.Retail_Price), Qty: 1, Free_Qty: 0 });
@@ -2044,11 +1932,12 @@ function stepPosQty(idx, delta) {
   const max = prod ? Number(prod.Current_Stock) : 9999;
   const next = item.Qty + delta;
   if (next <= 0) POS_CART.splice(idx, 1);
-  else if (next > max) return showToast("Exceeds available stock!");
+  else if (next + item.Free_Qty > max) return showToast("Exceeds available stock!");
   else item.Qty = next;
   renderPosCart();
 }
 
+function setPosQuantity(idx,value,isFree){const it=POS_CART[idx],p=DB.Products.find(x=>x.Product_ID===it.Product_ID),n=Number(value);if(!Number.isSafeInteger(n)||n<(isFree?0:1)||n+(isFree?it.Qty:it.Free_Qty)>Number(p?.Current_Stock||0)){showToast('Quantity exceeds stock or is invalid');renderPosCart();return;}it[isFree?'Free_Qty':'Qty']=n;renderPosCart();}
 function renderPosCart() {
   const tbody = document.getElementById("pos-cart-body");
   if (!tbody) return;
@@ -2063,11 +1952,11 @@ function renderPosCart() {
       <td>
         <div class="qty-stepper">
           <button type="button" onclick="stepPosQty(${idx}, -1)">−</button>
-          <input type="number" min="1" value="${it.Qty}" onchange="POS_CART[${idx}].Qty=Math.max(1,Number(this.value||1));renderPosCart();" />
+          <input type="number" min="1" value="${esc(it.Qty)}" onchange="setPosQuantity(${idx},this.value,false);" />
           <button type="button" onclick="stepPosQty(${idx}, 1)">+</button>
         </div>
       </td>
-      <td><input type="number" min="0" value="${it.Free_Qty}" style="width:48px;padding:4px;text-align:center;" class="form-control" onchange="POS_CART[${idx}].Free_Qty=Math.max(0,Number(this.value||0));renderPosCart();" /></td>
+      <td><input type="number" min="0" value="${esc(it.Free_Qty)}" style="width:48px;padding:4px;text-align:center;" class="form-control" onchange="setPosQuantity(${idx},this.value,true);" /></td>
       <td><b>${(it.Qty * it.Price).toFixed(0)}</b></td>
       <td><button class="btn btn-danger btn-xs" onclick="POS_CART.splice(${idx},1);renderPosCart();">✕</button></td>
     </tr>
@@ -2111,13 +2000,17 @@ async function submitDirectSale() {
   const paid = Number(document.getElementById("pos-paid").value || 0);
   const bal = Math.max(0, net - paid);
 
-  const items = POS_CART.map(x => ({ ...x, Total: x.Qty * x.Price }));
+  if(POS_CART.some(x=>!Number.isSafeInteger(x.Qty)||!Number.isSafeInteger(x.Free_Qty)||x.Qty<1||x.Free_Qty<0||x.Qty+x.Free_Qty>Number(DB.Products.find(p=>p.Product_ID===x.Product_ID)?.Current_Stock||0)))return showToast('Invalid stock quantity');
+  if(!Number.isFinite(disc)||disc<0||disc>sub||!Number.isFinite(paid)||paid<0||paid>net)return showToast('Invalid discount or payment');
+  if(payType==='Cash'&&bal>0)return showToast('Cash payment must cover the total');
+  if(bal&&(!custObj||Number(custObj.Credit_Balance||0)+bal>Number(custObj.Credit_Limit||0)))return showToast('Customer credit limit exceeded');
+  const items = POS_CART.map(x => ({ ...x, Total: Math.round(x.Qty * x.Price*100)/100 }));
   const inv = {
     Invoice_ID: genId("INV"),
     Type: "Direct",
     Loading_ID: "",
     Date: todayISO(),
-    Rep_ID: CURRENT_USER.Username,
+    Rep_ID: CURRENT_USER.User_ID,
     Route_ID: "",
     Customer_ID: custId,
     Customer_Name: custObj ? custObj.Shop_Name : "Walk-in Customer",
@@ -2148,18 +2041,20 @@ async function submitDirectSale() {
   await apiPost({ action: "createInvoice", invoice: inv });
   POS_CART = [];
   showToast("Direct Sale Completed!");
-  triggerPrint(buildThermalHTML(getInvoiceTemplate(), inv));
+  triggerPrint(buildThermalHTML(getInvoiceTemplate(), DB.Invoices.find(x=>x.Invoice_ID===inv.Invoice_ID)||inv));
   renderView();
 }
 
 let INV_STATUS_FILTER = "ALL";
+function openVoidInvoice(invoiceId){openModal('Void unpaid invoice',`<p>This reverses stock and outstanding credit. Paid invoices require a refund/credit note.</p><label>Reason</label><input class="form-control" id="void-reason" maxlength="300"><button class="btn btn-danger" onclick="submitVoidInvoice(${jsArg(invoiceId)})">Confirm void</button>`);}
+async function submitVoidInvoice(invoiceId){const reason=document.getElementById('void-reason').value.trim();if(!reason)return showToast('Void reason required');if(!confirm('Void this unpaid invoice and reverse stock and credit?'))return;await apiPost({action:'voidInvoice',invoiceId,reason});closeModal();renderView();showToast('Invoice void committed');}
 function renderSalesInvoices(el) {
-  const all = DB.Invoices || [];
+  const all = (DB.Invoices || []).filter(x=>x.Status!=="Void");const voided=(DB.Invoices||[]).filter(x=>x.Status==="Void");
   const totalNet = all.reduce((s, i) => s + Number(i.Net_Total || 0), 0);
   const totalPaid = all.reduce((s, i) => s + Number(i.Paid_Amount || 0), 0);
   const totalDue = all.reduce((s, i) => s + Number(i.Balance_Due || 0), 0);
 
-  const list = all.filter(i => {
+  const list = INV_STATUS_FILTER==="VOID"?voided:all.filter(i => {
     if (INV_STATUS_FILTER === "DUE") return Number(i.Balance_Due || 0) > 0;
     if (INV_STATUS_FILTER === "PAID") return Number(i.Balance_Due || 0) === 0;
     if (INV_STATUS_FILTER === "VAN") return i.Type === "Van_Sale";
@@ -2181,6 +2076,7 @@ function renderSalesInvoices(el) {
           <button class="filter-pill ${INV_STATUS_FILTER === "DUE" ? "active" : ""}" onclick="INV_STATUS_FILTER='DUE';renderView();">Credit Due (${all.filter(x => Number(x.Balance_Due || 0) > 0).length})</button>
           <button class="filter-pill ${INV_STATUS_FILTER === "PAID" ? "active" : ""}" onclick="INV_STATUS_FILTER='PAID';renderView();">Settled</button>
           <button class="filter-pill ${INV_STATUS_FILTER === "VAN" ? "active" : ""}" onclick="INV_STATUS_FILTER='VAN';renderView();">Van Sales</button>
+          <button class="filter-pill ${INV_STATUS_FILTER==='VOID'?'active':''}" onclick="INV_STATUS_FILTER='VOID';renderView();">Voided (${voided.length})</button>
         </div>
         <div class="input-wrap">
           <span class="input-icon">🔍</span>
@@ -2207,8 +2103,8 @@ function renderSalesInvoices(el) {
                 <td><span class="badge ${Number(i.Balance_Due) > 0 ? "badge-red" : "badge-green"}">${fmtRs(i.Balance_Due)}</span></td>
                 <td>
                   <div class="flex-gap">
-                    <button class="btn btn-secondary btn-sm" onclick="viewReceiptModal('${esc(i.Invoice_ID)}')">Receipt</button>
-                    ${Number(i.Balance_Due) > 0 ? `<button class="btn btn-primary btn-sm" onclick="openCollectCreditModal('${esc(i.Invoice_ID)}')">Collect</button>` : ""}
+                    <button class="btn btn-secondary btn-sm" onclick="viewReceiptModal(${jsArg(i.Invoice_ID)})">Receipt</button>
+                    ${i.Status!=="Void"&&Number(i.Balance_Due) > 0 ? `<button class="btn btn-primary btn-sm" onclick="openCollectCreditModal(${jsArg(i.Invoice_ID)})">Collect</button>` : ""}${i.Status!=="Void"&&Number(i.Paid_Amount)===0&&resolveUserPermissions(CURRENT_USER).isAdmin?`<button class="btn btn-danger btn-sm" onclick="openVoidInvoice(${jsArg(i.Invoice_ID)})">Void unpaid</button>`:""}
                   </div>
                 </td>
               </tr>
@@ -2229,13 +2125,13 @@ function openCollectCreditModal(invId) {
     </div>
     <div class="grid-2">
       <div class="form-group"><label>Collection Date</label><input type="date" id="col-date" class="form-control" value="${todayISO()}" /></div>
-      <div class="form-group"><label>Amount Received (Rs.)</label><input type="number" id="col-amt" class="form-control" value="${inv.Balance_Due}" max="${inv.Balance_Due}" /></div>
+      <div class="form-group"><label>Amount Received (Rs.)</label><input type="number" id="col-amt" class="form-control" value="${esc(inv.Balance_Due)}" max="${esc(inv.Balance_Due)}" /></div>
       <div class="form-group"><label>Payment Method</label><select id="col-meth" class="form-control"><option>Cash</option><option>Cheque</option><option>Bank Transfer</option></select></div>
       <div class="form-group"><label>Notes / Cheque No</label><input id="col-note" class="form-control" placeholder="Optional" /></div>
     </div>
     <div style="text-align:right;margin-top:14px;">
       <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="submitCreditCollection('${esc(invId)}')">✓ Confirm Payment</button>
+      <button class="btn btn-primary" onclick="submitCreditCollection(${jsArg(invId)})">✓ Confirm Payment</button>
     </div>
   `);
 }
@@ -2243,7 +2139,7 @@ function openCollectCreditModal(invId) {
 async function submitCreditCollection(invId) {
   const inv = DB.Invoices.find(x => x.Invoice_ID === invId);
   const amt = Number(document.getElementById("col-amt").value || 0);
-  if (amt <= 0) return showToast("Enter a valid amount");
+  if (!inv||!Number.isFinite(amt)||amt<=0||amt>Number(inv.Balance_Due)) return showToast("Payment must not exceed the outstanding amount");
 
   const col = {
     Collection_ID: genId("COL"),
@@ -2312,7 +2208,7 @@ function renderPhysicalStocks(el) {
                   <td><b style="font-size:15px;">${qty} ${esc(p.Unit)}</b></td>
                   <td>${fmtRs(p.Cost_Price)}</td>
                   <td><b>${fmtRs(qty * Number(p.Cost_Price || 0))}</b></td>
-                  <td><span class="badge ${low ? "badge-red" : "badge-green"}">${low ? "Low Stock" : "Healthy"}</span></td>
+                  <td><span class="badge ${low ? "badge-red" : "badge-green"}">${low ? "Low Stock" : "Healthy"}</span>${resolveUserPermissions(CURRENT_USER).isAdmin?` <button class="btn btn-secondary btn-xs" onclick="openStockAdjust(${jsArg(p.Product_ID)})">Adjust</button>`:""}</td>
                 </tr>`;
             }).join("")}
           </tbody>
@@ -2322,6 +2218,8 @@ function renderPhysicalStocks(el) {
   `;
 }
 
+function openStockAdjust(productId){const p=DB.Products.find(x=>x.Product_ID===productId);if(!p)return;openModal('Approved stock adjustment',`<p>Current stock: ${esc(p.Current_Stock)} • ${esc(p.Name)}</p><label>Counted quantity</label><input class="form-control" id="adjust-count" type="number" min="0" step="1" value="${esc(p.Current_Stock)}"><label>Reason (required)</label><input class="form-control" id="adjust-reason" maxlength="300"><button class="btn btn-primary" onclick="submitStockAdjust(${jsArg(productId)})">Commit adjustment</button>`);}
+async function submitStockAdjust(productId){const countedQty=Number(document.getElementById('adjust-count').value),reason=document.getElementById('adjust-reason').value.trim();if(!Number.isSafeInteger(countedQty)||countedQty<0||!reason)return showToast('Enter a counted quantity and reason');if(!confirm('Commit this audited stock adjustment?'))return;await apiPost({action:'stockAdjustment',productId,countedQty,reason,adjustmentId:genId('ADJ')});closeModal();renderView();showToast('Stock adjustment committed');}
 let selectedReceiptId = "";
 function renderShowReceipts(el) {
   const invs = DB.Invoices || [];
@@ -2350,7 +2248,7 @@ function renderShowReceipts(el) {
                   <td>${esc(i.Customer_Name)}</td>
                   <td>${esc(i.Rep_ID)}</td>
                   <td><b>${fmtRs(i.Net_Total)}</b></td>
-                  <td><button class="btn btn-primary btn-sm" onclick="selectedReceiptId='${esc(i.Invoice_ID)}';renderView(false);">Preview</button></td>
+                  <td><button class="btn btn-primary btn-sm" onclick="selectedReceiptId=${jsArg(i.Invoice_ID)};renderView(false);">Preview</button></td>
                 </tr>
               `).join("")}
             </tbody>
@@ -2443,7 +2341,7 @@ function renderGRN(el) {
             <div class="form-group" style="margin:0;">
               <label>Select Product</label>
               <select id="grn-prod-sel" class="form-control" onchange="onGrnProdChange()">
-                ${prods.map(p => `<option value="${esc(p.Product_ID)}" data-cost="${p.Cost_Price}">${esc(p.Name)} (Cur: ${p.Current_Stock})</option>`).join("")}
+                ${prods.map(p => `<option value="${esc(p.Product_ID)}" data-cost="${esc(p.Cost_Price)}">${esc(p.Name)} (Cur: ${esc(p.Current_Stock)})</option>`).join("")}
               </select>
             </div>
             <div class="form-group" style="margin:0;">
@@ -2464,7 +2362,7 @@ function renderGRN(el) {
               ${GRN_DRAFT_ITEMS.length === 0 ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:22px;">Add received supplier items above</td></tr>` : GRN_DRAFT_ITEMS.map((it, i) => `
                 <tr>
                   <td><b>${esc(it.Name)}</b></td>
-                  <td><span class="badge badge-green">+${it.Qty}</span></td>
+                  <td><span class="badge badge-green">+${esc(it.Qty)}</span></td>
                   <td>${fmtRs(it.Unit_Cost)}</td>
                   <td><b>${fmtRs(it.Qty * it.Unit_Cost)}</b></td>
                   <td><button class="btn btn-danger btn-sm" onclick="GRN_DRAFT_ITEMS.splice(${i},1);renderView(false);">Remove</button></td>
@@ -2503,7 +2401,7 @@ function renderGRN(el) {
                   <td>${esc(g.Date)}</td>
                   <td><b>${esc(g.Supplier_Name)}</b></td>
                   <td>${esc(g.Ref_Invoice)}</td>
-                  <td>${items.map(x => `<span class="badge badge-blue" style="margin:2px;">${esc(x.Name)} (${x.Qty})</span>`).join(" ")}</td>
+                  <td>${items.map(x => `<span class="badge badge-blue" style="margin:2px;">${esc(x.Name)} (${esc(x.Qty)})</span>`).join(" ")}</td>
                   <td><b>${fmtRs(g.Total_Cost)}</b></td>
                   <td>${esc(g.Created_By)}</td>
                 </tr>`;
@@ -2598,8 +2496,8 @@ function renderRoutes(el) {
                 </div>
               </div>
               <div class="flex-gap" style="justify-content:flex-end;">
-                ${canAction("edit") ? `<button class="btn btn-soft btn-sm" onclick="openRouteModal('${esc(r.Route_ID)}')">Manage Shops</button>` : ""}
-                ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Routes','Route_ID','${esc(r.Route_ID)}')">Delete</button>` : ""}
+                ${canAction("edit") ? `<button class="btn btn-soft btn-sm" onclick="openRouteModal(${jsArg(r.Route_ID)})">Manage Shops</button>` : ""}
+                ${canAction("delete") ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Routes','Route_ID',${jsArg(r.Route_ID)})">Delete</button>` : ""}
               </div>
             </div>`;
         }).join("")}
@@ -2613,7 +2511,7 @@ function openRouteModal(id = "") {
     Route_ID: genId("RT"), Route_Name: "", Area: "", Assigned_Rep_ID: "", Customer_IDs_JSON: "[]", Status: "Active"
   };
   const assignedCusts = safeJSON(r.Customer_IDs_JSON, []);
-  const reps = (DB.Users_Roles || []).filter(u => u.Status === "Active");
+  const reps = (DB.Users_Roles || []).filter(u => u.Status === "Active" && u.Role_ID === "ROLE-02");
   const custs = DB.Customers || [];
 
   openModal(id ? "Edit Route & Assign Shops" : "Create New Route", `
@@ -2698,7 +2596,7 @@ function renderPreviousLoading(el) {
                   <td>${rep ? esc(rep.Name) : esc(l.Rep_ID)}</td>
                   <td><b>${veh ? esc(veh.Vehicle_No) : esc(l.Vehicle_ID)}</b></td>
                   <td>${esc(l.Route_ID || "-")}</td>
-                  <td>${items.map(x => `<span class="badge badge-blue" style="margin:2px;">${esc(x.Name)} (${x.Qty})</span>`).join(" ")}</td>
+                  <td>${items.map(x => `<span class="badge badge-blue" style="margin:2px;">${esc(x.Name)} (${esc(x.Qty)})</span>`).join(" ")}</td>
                   <td><b>${Number(l.Total_Weight_Kg || 0).toFixed(1)} kg</b></td>
                   <td><span class="badge ${l.Status === "Active" ? "badge-amber" : "badge-green"}">${esc(l.Status)}</span></td>
                 </tr>`;
@@ -2721,13 +2619,14 @@ function quickSetLoadQty(pid, delta, maxStk) {
 }
 
 function renderNewLoading(el) {
+  const oldRep=document.getElementById("ld-rep")?.value,oldRoute=document.getElementById("ld-route")?.value,oldDate=document.getElementById("ld-date")?.value;
   const vehicles = DB.Vehicles || [];
   if (!SELECTED_LOAD_VEH && vehicles.length > 0) SELECTED_LOAD_VEH = vehicles[0].Vehicle_ID;
   const veh = vehicles.find(v => v.Vehicle_ID === SELECTED_LOAD_VEH) || { Vehicle_ID: "-", Vehicle_No: "No Vehicle", Model: "-", Max_Capacity_Kg: 1000 };
 
   const reps = (DB.Users_Roles || []).filter(u => u.Status === "Active");
   const routes = DB.Routes || [];
-  const prods = DB.Products || [];
+  const prods = (DB.Products || []).filter(p=>p.Status==="Active");
 
   let totalWeight = 0;
   let totalItems = 0;
@@ -2750,14 +2649,14 @@ function renderNewLoading(el) {
         </div>
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Select vehicle to dispatch</div>
         ${vehicles.map(v => `
-          <div class="veh-card ${v.Vehicle_ID === SELECTED_LOAD_VEH ? "selected" : ""}" onclick="SELECTED_LOAD_VEH='${esc(v.Vehicle_ID)}';renderView(false);">
+          <div class="veh-card ${v.Vehicle_ID === SELECTED_LOAD_VEH ? "selected" : ""}" onclick="SELECTED_LOAD_VEH=${jsArg(v.Vehicle_ID)};renderView(false);">
             <div class="flex-between">
               <b>${esc(v.Vehicle_No)}</b>
               <span class="badge badge-green">● ${esc(v.Status)}</span>
             </div>
             <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${esc(v.Model)}</div>
             <div class="flex-between" style="font-size:12px;">
-              <span>Capacity: <b>${v.Max_Capacity_Kg} Kg</b></span>
+              <span>Capacity: <b>${esc(v.Max_Capacity_Kg)} Kg</b></span>
               <span>Location: <b>Warehouse</b></span>
             </div>
           </div>
@@ -2820,19 +2719,19 @@ function renderNewLoading(el) {
             <div class="form-group" style="margin:0;">
               <label>Assign Sales Rep *</label>
               <select id="ld-rep" class="form-control">
-                ${reps.map(u => `<option value="${esc(u.User_ID)}">${esc(u.Name)}</option>`).join("")}
+                ${reps.map(u => `<option value="${esc(u.User_ID)}" ${u.User_ID===oldRep?"selected":""}>${esc(u.Name)}</option>`).join("")}
               </select>
             </div>
             <div class="form-group" style="margin:0;">
               <label>Target Route</label>
               <select id="ld-route" class="form-control">
-                <option value="">-- All Assigned Routes --</option>
-                ${routes.map(r => `<option value="${esc(r.Route_ID)}">${esc(r.Route_Name)}</option>`).join("")}
+                <option value="">-- Select assigned route --</option>
+                ${routes.filter(r=>r.Status==="Active").map(r => `<option value="${esc(r.Route_ID)}" ${r.Route_ID===oldRoute?"selected":""}>${esc(r.Route_Name)}</option>`).join("")}
               </select>
             </div>
             <div class="form-group" style="margin:0;">
               <label>Loading Date</label>
-              <input type="date" id="ld-date" class="form-control" value="${todayISO()}" />
+              <input type="date" id="ld-date" class="form-control" value="${esc(oldDate||todayISO())}" />
             </div>
           </div>
 
@@ -2847,15 +2746,15 @@ function renderNewLoading(el) {
                   <tr style="${curVal > 0 ? "background:#F0F9FF;" : ""}">
                     <td><b>${esc(p.Name)}</b><div style="font-size:11px;color:var(--text-muted);">${esc(p.SKU)}</div></td>
                     <td><span class="badge badge-blue">${maxStk} ${esc(p.Unit)}</span></td>
-                    <td>${p.Weight_Kg} kg</td>
+                    <td>${esc(p.Weight_Kg)} kg</td>
                     <td>
                       <div class="flex-gap">
                         <input type="number" min="0" max="${maxStk}" class="form-control" style="width:90px;"
                           value="${curVal}"
-                          onchange="LOAD_QTYS['${esc(p.Product_ID)}']=Math.min(${maxStk}, Math.max(0, Number(this.value||0)));renderView(false);" />
-                        <button type="button" class="btn btn-secondary btn-xs" onclick="quickSetLoadQty('${esc(p.Product_ID)}', 10, ${maxStk})">+10</button>
-                        <button type="button" class="btn btn-secondary btn-xs" onclick="quickSetLoadQty('${esc(p.Product_ID)}', 50, ${maxStk})">+50</button>
-                        <button type="button" class="btn btn-soft btn-xs" onclick="quickSetLoadQty('${esc(p.Product_ID)}', 'MAX', ${maxStk})">Max</button>
+                          onchange="LOAD_QTYS[${jsArg(p.Product_ID)}]=Math.min(${maxStk}, Math.max(0, Number(this.value||0)));renderView(false);" />
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="quickSetLoadQty(${jsArg(p.Product_ID)}, 10, ${maxStk})">+10</button>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="quickSetLoadQty(${jsArg(p.Product_ID)}, 50, ${maxStk})">+50</button>
+                        <button type="button" class="btn btn-soft btn-xs" onclick="quickSetLoadQty(${jsArg(p.Product_ID)}, 'MAX', ${maxStk})">Max</button>
                       </div>
                     </td>
                   </tr>`;
@@ -2885,6 +2784,11 @@ async function submitNewLoading() {
     }
   });
   if (items.length === 0) return showToast("Enter load quantity for at least one product");
+  const veh=DB.Vehicles.find(v=>v.Vehicle_ID===SELECTED_LOAD_VEH);
+  const rep=document.getElementById('ld-rep').value, route=document.getElementById('ld-route').value;
+  if(!veh||!rep||!route||totalWt>Number(veh.Max_Capacity_Kg))return showToast('Check vehicle, assigned route, rep and weight capacity');
+  if(DB.Van_Loadings.some(x=>x.Status==='Active'&&(x.Vehicle_ID===SELECTED_LOAD_VEH||x.Rep_ID===rep)))return showToast('Vehicle or rep has an active loading');
+  if(items.some(x=>!Number.isSafeInteger(x.Qty)||x.Qty>Number(DB.Products.find(p=>p.Product_ID===x.Product_ID)?.Current_Stock||0)))return showToast('Invalid quantity or insufficient stock');
 
   const ld = {
     Loading_ID: genId("LD"),
@@ -2933,7 +2837,7 @@ function renderPreviousUnloading(el) {
                   <td>${esc(u.Date)}</td>
                   <td>${esc(u.Rep_ID)}</td>
                   <td>${esc(u.Vehicle_ID)}</td>
-                  <td>${items.map(x => `<span class="badge badge-green" style="margin:2px;">${esc(x.Name)} (${x.Qty})</span>`).join(" ")}</td>
+                  <td>${items.map(x => `<span class="badge badge-green" style="margin:2px;">${esc(x.Name)} (${esc(x.Qty)})</span>`).join(" ")}</td>
                   <td>${esc(u.Verified_By)}</td>
                 </tr>`;
             }).join("")}
@@ -2956,7 +2860,7 @@ function renderNewUnloading(el) {
     return;
   }
 
-  const relatedInvs = (DB.Invoices || []).filter(i => i.Loading_ID === ld.Loading_ID);
+  const relatedInvs = (DB.Invoices || []).filter(i => i.Status!=="Void" && i.Loading_ID === ld.Loading_ID);
   const soldMap = {};
   const freeMap = {};
   relatedInvs.forEach(inv => {
@@ -3029,19 +2933,19 @@ function renderNewUnloading(el) {
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Product</th><th>Loaded Qty</th><th>App Sold</th><th>Free Issue</th><th>Expected Remaining</th><th>Good Stock Return (Warehouse)</th></tr>
+            <tr><th>Product</th><th>Loaded Qty</th><th>App Sold</th><th>Free Issue</th><th>Expected Remaining</th><th>Good Stock Return (Warehouse)</th><th>Damaged / Expired</th></tr>
           </thead>
           <tbody>
             ${rows.map(r => `
               <tr>
                 <td><b>${esc(r.Name)}</b></td>
-                <td>${r.Qty}</td>
+                <td>${esc(r.Qty)}</td>
                 <td>${r.sold}</td>
                 <td>${r.free}</td>
                 <td><span class="badge badge-blue">${r.expectedRem}</span></td>
                 <td>
-                  <input type="number" min="0" class="form-control ul-good-inp" data-pid="${esc(r.Product_ID)}" data-name="${esc(r.Name)}" value="${r.expectedRem}" style="width:120px;" />
-                </td>
+                  <input type="number" min="0" class="form-control ul-good-inp" data-pid="${esc(r.Product_ID)}" data-name="${esc(r.Name)}" value="${r.expectedRem}" max="${r.expectedRem}" data-expected="${r.expectedRem}" style="width:120px;" />
+                </td><td><input type="number" min="0" max="${r.expectedRem}" class="form-control ul-damage-inp" data-pid="${esc(r.Product_ID)}" value="0" style="width:120px;" /></td>
               </tr>
             `).join("")}
           </tbody>
@@ -3050,363 +2954,24 @@ function renderNewUnloading(el) {
 
       <div class="grid-2" style="margin-top:16px;">
         <div class="form-group"><label>Unloading Date</label><input type="date" id="ul-date" class="form-control" value="${todayISO()}" /></div>
-        <div class="form-group"><label>Variance / Reconciliation Notes</label><input id="ul-notes" class="form-control" placeholder="Optional remarks..." /></div>
+        <div class="form-group"><label>Variance / Reconciliation Notes</label><input id="ul-notes" class="form-control" placeholder="Optional remarks..." /></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ul-synced" /> Confirm all POS sales have synced before closing this loading</label>
       </div>
 
       <div style="text-align:right;margin-top:10px;">
-        <button class="btn btn-success" onclick="submitNewUnloading('${esc(ld.Loading_ID)}')">✓ Confirm Unload & Restore Good Stock</button>
+        <button class="btn btn-success" onclick="submitNewUnloading(${jsArg(ld.Loading_ID)})">✓ Confirm Unload & Restore Good Stock</button>
       </div>
     </div>
   `;
 }
 
-async function submitNewUnloading(loadingId) {
-  const ld = DB.Van_Loadings.find(l => l.Loading_ID === loadingId);
-  if (!ld) return;
-  const goodReturned = [];
-  document.querySelectorAll(".ul-good-inp").forEach(inp => {
-    const qty = Number(inp.value || 0);
-    if (qty > 0) {
-      goodReturned.push({ Product_ID: inp.dataset.pid, Name: inp.dataset.name, Qty: qty });
-      const p = DB.Products.find(x => x.Product_ID === inp.dataset.pid);
-      if (p) p.Current_Stock = Number(p.Current_Stock || 0) + qty;
-    }
-  });
-
-  const ul = {
-    Unloading_ID: genId("UL"),
-    Loading_ID: loadingId,
-    Date: document.getElementById("ul-date").value,
-    Rep_ID: ld.Rep_ID,
-    Vehicle_ID: ld.Vehicle_ID,
-    Good_Returned: goodReturned,
-    Good_Returned_JSON: JSON.stringify(goodReturned),
-    Damaged_Returns: [],
-    Damaged_Returns_JSON: "[]",
-    Variance_Notes: document.getElementById("ul-notes").value,
-    Verified_By: CURRENT_USER.Name
-  };
-
-  ld.Status = "Unloaded";
-  DB.Van_Unloadings.unshift(ul);
-  saveLocalDB();
-
-  await apiPost({ action: "createUnloading", unloading: ul });
-  SELECTED_UNLOAD_ID = "";
-  showToast("Unloading Complete! Good Stock Restored to Warehouse.");
-  selectSubTab("previous_unloading");
-}
-
-/* ============================================================================
-   11. ADMINISTRATION
-   ============================================================================ */
-function renderUserRoles(el) {
-  const roles = DB.Roles_Master || [];
-  el.innerHTML = `
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">🛡️ User Roles & Granular Permissions</div>
-        <button class="btn btn-primary" onclick="openRoleModal()">+ Create Custom Role</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Role ID</th><th>Role Name</th><th>Description</th><th>Allowed Tabs</th><th>Button Actions</th><th>Actions</th></tr></thead>
-          <tbody>
-            ${roles.map(r => {
-              const p = safeJSON(r.Permissions_JSON, { tabs: [], actions: [] });
-              return `
-                <tr>
-                  <td><b>${esc(r.Role_ID)}</b></td>
-                  <td><b>${esc(r.Role_Name)}</b></td>
-                  <td>${esc(r.Description)}</td>
-                  <td>${p.isAdmin || p.tabs.includes("*") ? `<span class="badge badge-green">ALL TABS</span>` : `<span class="badge badge-blue">${p.tabs.length} Tabs</span>`}</td>
-                  <td>${(p.actions || []).map(a => `<span class="badge badge-purple" style="margin:1px;">${esc(a.toUpperCase())}</span>`).join(" ")}</td>
-                  <td>
-                    <div class="flex-gap">
-                      <button class="btn btn-secondary btn-sm" onclick="openRoleModal('${esc(r.Role_ID)}')">Configure Permissions</button>
-                      ${r.Role_ID !== "ROLE-01" ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Roles_Master','Role_ID','${esc(r.Role_ID)}')">Delete</button>` : ""}
-                    </div>
-                  </td>
-                </tr>`;
-            }).join("")}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-}
-
-function toggleAllRoleTabs(state) { document.querySelectorAll(".rl-tab-chk").forEach(cb => cb.checked = state); }
-
-function openRoleModal(roleId = "") {
-  const r = (DB.Roles_Master || []).find(x => x.Role_ID === roleId) || {
-    Role_ID: genId("ROLE"), Role_Name: "", Description: "",
-    Permissions_JSON: JSON.stringify({ isAdmin: false, tabs: ["dashboard"], actions: ["view"] })
-  };
-  const perms = safeJSON(r.Permissions_JSON, { isAdmin: false, tabs: [], actions: [] });
-  const allActions = ["view", "add", "edit", "delete", "print"];
-
-  openModal(roleId ? `Permissions — ${r.Role_Name}` : "Create New Role", `
-    <div class="grid-2">
-      <div class="form-group"><label>Role Name *</label><input id="rl-name" class="form-control" value="${esc(r.Role_Name)}" /></div>
-      <div class="form-group"><label>Description</label><input id="rl-desc" class="form-control" value="${esc(r.Description)}" /></div>
-    </div>
-    <div class="form-group" style="background:#F0F9FF;padding:10px 12px;border-radius:10px;border:1px solid #BAE6FD;">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;color:#0369A1;">
-        <input type="checkbox" id="rl-admin" ${perms.isAdmin ? "checked" : ""} />
-        <b>Full Administrator Access (All Tabs, All Buttons, Database & Restart)</b>
-      </label>
-    </div>
-    <div class="form-group">
-      <label>Allowed Button Actions</label>
-      <div class="flex-gap" style="background:#F8FAFC;padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
-        ${allActions.map(a => `
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-right:12px;margin-bottom:0;">
-            <input type="checkbox" class="rl-act-chk" value="${a}" ${perms.isAdmin || (perms.actions || []).includes(a) ? "checked" : ""} />
-            <span style="text-transform:uppercase;font-weight:700;font-size:12px;">${a}</span>
-          </label>
-        `).join("")}
-      </div>
-    </div>
-    <div class="form-group">
-      <div class="flex-between" style="margin-bottom:6px;">
-        <label style="margin:0;">Allowed Tabs & Sub-Tabs</label>
-        <div class="flex-gap">
-          <button type="button" class="btn btn-soft btn-xs" onclick="toggleAllRoleTabs(true)">Select All</button>
-          <button type="button" class="btn btn-secondary btn-xs" onclick="toggleAllRoleTabs(false)">Clear All</button>
-        </div>
-      </div>
-      <div class="grid-2" style="max-height:220px;overflow-y:auto;border:1.5px solid var(--border);border-radius:11px;padding:10px;">
-        ${ALL_SUB_TABS.map(t => `
-          <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;margin:0;padding:3px 0;">
-            <input type="checkbox" class="rl-tab-chk" value="${t.id}" ${perms.isAdmin || (perms.tabs || []).includes("*") || (perms.tabs || []).includes(t.id) ? "checked" : ""} />
-            <span>${esc(t.label)}</span>
-          </label>
-        `).join("")}
-      </div>
-    </div>
-    <div style="text-align:right;margin-top:14px;">
-      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveRole('${esc(r.Role_ID)}')">✓ Save Role Permissions</button>
-    </div>
-  `, true);
-}
-
-async function saveRole(roleId) {
-  const name = document.getElementById("rl-name").value.trim();
-  if (!name) return showToast("Role Name is required");
-  const isAdmin = document.getElementById("rl-admin").checked;
-  const actions = Array.from(document.querySelectorAll(".rl-act-chk:checked")).map(x => x.value);
-  const tabs = isAdmin ? ["*"] : Array.from(document.querySelectorAll(".rl-tab-chk:checked")).map(x => x.value);
-
-  const rec = {
-    Role_ID: roleId,
-    Role_Name: name,
-    Description: document.getElementById("rl-desc").value.trim(),
-    Permissions_JSON: JSON.stringify({ isAdmin, tabs, actions }),
-    Updated_At: new Date().toISOString()
-  };
-  upsertLocal("Roles_Master", "Role_ID", rec);
-  await apiPost({ action: "saveRecord", tab: "Roles_Master", record: rec });
-  closeModal();
-  renderView();
-  showToast("Role Permissions Updated!");
-}
-
-function renderDatabaseAdmin(el) {
-  if (!resolveUserPermissions(CURRENT_USER).isAdmin) {
-    el.innerHTML = `<div class="card"><div class="empty-state"><div class="es-ico">🔒</div><h4>Admin Only</h4><p>Only Administrators can modify database connections.</p></div></div>`;
-    return;
-  }
-  el.innerHTML = `
-    <div class="card" style="max-width:740px;">
-      <div class="card-header">
-        <div class="card-title">🗄 Google Sheets Database & API Connection</div>
-        <span class="badge badge-blue">Admin Only</span>
-      </div>
-      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px;">
-        Connect or switch your Google Apps Script Web App API URL anytime. All changes automatically sync across the ERP and Mobile Van POS apps.
-      </p>
-      <div class="form-group">
-        <label>Google Apps Script Web App API URL</label>
-        <input id="db-api-url" class="form-control" value="${esc(API_CFG.apiUrl || "")}" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div class="form-group">
-        <label>Target Google Sheet ID or Full Sheet URL (Leave empty to use bound sheet)</label>
-        <input id="db-sheet-id" class="form-control" value="${esc(API_CFG.sheetId || "")}" placeholder="Paste Google Sheet ID or https://docs.google.com/spreadsheets/d/..." />
-      </div>
-      <div class="flex-gap" style="margin-top:18px;">
-        <button class="btn btn-primary" onclick="saveDbSettings()">💾 Save & Connect</button>
-        <button class="btn btn-secondary" onclick="testDbConnection()">⚡ Test Connection</button>
-        <button class="btn btn-success" onclick="initRemoteSheetTabs()">🛠 Initialize Sheet Tabs (Setup DB)</button>
-      </div>
-    </div>
-  `;
-}
-
-function extractSheetId(input) {
-  const m = String(input || "").match(/\/d\/([a-zA-Z0-9-_]+)/);
-  return m ? m[1] : String(input || "").trim();
-}
-
-async function saveDbSettings() {
-  API_CFG.apiUrl = document.getElementById("db-api-url").value.trim();
-  API_CFG.sheetId = extractSheetId(document.getElementById("db-sheet-id").value);
-  localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(API_CFG));
-  showToast("Database Settings Saved!");
-  await syncFromBackend();
-}
-
-async function testDbConnection() {
-  const url = document.getElementById("db-api-url").value.trim();
-  const sid = extractSheetId(document.getElementById("db-sheet-id").value);
-  if (!url) return showToast("Enter API URL first");
-  try {
-    const res = await fetch(`${url}?action=ping&sheetId=${encodeURIComponent(sid)}`);
-    const json = await res.json();
-    if (json.success) showToast(`Connected! Sheet: ${json.sheetName}`);
-    else showToast("Error: " + json.error);
-  } catch (e) {
-    showToast("Connection failed: " + e.message);
-  }
-}
-
-async function initRemoteSheetTabs() {
-  await saveDbSettings();
-  if (!API_CFG.apiUrl) return;
-  showToast("Creating all 15 tabs in Google Sheet...");
-  const res = await apiPost({ action: "initDb" });
-  if (res.success) {
-    showToast(res.message);
-    await syncFromBackend();
-  } else {
-    showToast("Setup Error: " + res.error);
-  }
-}
-
-function renderWebsiteRestart(el) {
-  if (!resolveUserPermissions(CURRENT_USER).isAdmin) {
-    el.innerHTML = `<div class="card"><div class="empty-state"><div class="es-ico">🔒</div><h4>Admin Only</h4><p>Only Administrators can restart the system.</p></div></div>`;
-    return;
-  }
-  el.innerHTML = `
-    <div class="card" style="max-width:600px;">
-      <div class="card-title" style="margin-bottom:10px;">🔄 System Cache Flush & Website Restart</div>
-      <p style="color:var(--text-secondary);font-size:13.5px;margin-bottom:18px;">
-        Use this to clear local browser cache, re-fetch fresh data from your Google Sheets database, and cleanly reload the ERP application.
-      </p>
-      <div class="flex-gap">
-        <button class="btn btn-primary" onclick="executeWebsiteRestart(false)">↻ Sync & Soft Restart</button>
-        <button class="btn btn-danger" onclick="executeWebsiteRestart(true)">⚠ Reset Local Cache & Reload</button>
-      </div>
-    </div>
-  `;
-}
-
-async function executeWebsiteRestart(hardReset) {
-  showToast("Restarting ZOREX ERP...");
-  if (hardReset) localStorage.removeItem(STORAGE_KEY_DB);
-  if (API_CFG.apiUrl) await syncFromBackend();
-  setTimeout(() => location.reload(), 600);
-}
-
-function renderUserAccess(el) {
-  const users = DB.Users_Roles || [];
-  el.innerHTML = `
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">👥 User Accounts & Login Access (${users.length})</div>
-        <button class="btn btn-primary" onclick="openUserModal()">+ Add User Account</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>User</th><th>Username</th><th>Assigned Role</th><th>Van Rep Sync ID</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody>
-            ${users.map(u => `
-              <tr>
-                <td>
-                  <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:32px;height:32px;border-radius:9px;background:var(--primary-grad);color:#FFF;font-weight:800;display:flex;align-items:center;justify-content:center;">${esc((u.Name || "U")[0])}</div>
-                    <div><b>${esc(u.Name)}</b><div style="font-size:11px;color:var(--text-muted);">${esc(u.User_ID)}</div></div>
-                  </div>
-                </td>
-                <td><code style="background:#F1F5F9;padding:3px 8px;border-radius:6px;font-weight:700;">${esc(u.Username)}</code></td>
-                <td><span class="badge badge-blue">${esc(u.Role_Name)}</span></td>
-                <td>${esc(u.Linked_Rep_ID || "-")}</td>
-                <td><span class="badge ${u.Status === "Active" ? "badge-green" : "badge-red"}">${esc(u.Status)}</span></td>
-                <td>
-                  <div class="flex-gap">
-                    <button class="btn btn-secondary btn-sm" onclick="openUserModal('${esc(u.User_ID)}')">Edit</button>
-                    ${u.Username !== "admin" ? `<button class="btn btn-danger btn-sm" onclick="deleteEntity('Users_Roles','User_ID','${esc(u.User_ID)}')">Delete</button>` : ""}
-                  </div>
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-}
-
-function openUserModal(uid = "") {
-  const u = (DB.Users_Roles || []).find(x => x.User_ID === uid) || {
-    User_ID: genId("USR"), Name: "", Username: "", Password: "", Role_ID: "ROLE-02", Role_Name: "Sales Rep", Linked_Rep_ID: "", Status: "Active"
-  };
-  const roles = DB.Roles_Master || [];
-  openModal(uid ? "Edit User Access" : "Create User Account", `
-    <div class="grid-2">
-      <div class="form-group"><label>User ID</label><input id="u-id" class="form-control" value="${esc(u.User_ID)}" readonly /></div>
-      <div class="form-group"><label>Full Name *</label><input id="u-name" class="form-control" value="${esc(u.Name)}" /></div>
-      <div class="form-group"><label>Login Username *</label><input id="u-user" class="form-control" value="${esc(u.Username)}" /></div>
-      <div class="form-group"><label>Login Password *</label><input id="u-pass" class="form-control" value="${esc(u.Password)}" /></div>
-      <div class="form-group">
-        <label>Assigned Role (Controls Permissions)</label>
-        <select id="u-role" class="form-control">
-          ${roles.map(r => `<option value="${esc(r.Role_ID)}" ${u.Role_ID === r.Role_ID ? "selected" : ""}>${esc(r.Role_Name)}</option>`).join("")}
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Status</label>
-        <select id="u-stat" class="form-control">
-          <option value="Active" ${u.Status === "Active" ? "selected" : ""}>Active</option>
-          <option value="Disabled" ${u.Status !== "Active" ? "selected" : ""}>Disabled</option>
-        </select>
-      </div>
-    </div>
-    <div style="text-align:right;margin-top:14px;">
-      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveUserAccount()">✓ Save User</button>
-    </div>
-  `);
-}
-
-async function saveUserAccount() {
-  const name = document.getElementById("u-name").value.trim();
-  const uname = document.getElementById("u-user").value.trim();
-  const pwd = document.getElementById("u-pass").value.trim();
-  if (!name || !uname || !pwd) return showToast("Name, Username, and Password are required");
-
-  const uid = document.getElementById("u-id").value;
-  const roleId = document.getElementById("u-role").value;
-  const roleObj = (DB.Roles_Master || []).find(r => r.Role_ID === roleId);
-
-  const rec = {
-    User_ID: uid,
-    Name: name,
-    Username: uname,
-    Password: pwd,
-    Role_ID: roleId,
-    Role_Name: roleObj ? roleObj.Role_Name : "Custom",
-    Custom_Permissions_JSON: "",
-    Linked_Rep_ID: uid,
-    Status: document.getElementById("u-stat").value
-  };
-  upsertLocal("Users_Roles", "User_ID", rec);
-  await apiPost({ action: "saveRecord", tab: "Users_Roles", record: rec });
-  closeModal();
-  renderView();
-  showToast("User Account Saved!");
+async function submitNewUnloading(loadingId){
+  const ld=DB.Van_Loadings.find(l=>l.Loading_ID===loadingId);
+  if(!ld||ld.Status!=='Active')return showToast('Loading unavailable');
+  if(!document.getElementById('ul-synced')?.checked)return showToast('Confirm that all POS transactions have synced');
+  const good=[],damaged=[];
+  for(const inp of document.querySelectorAll('.ul-good-inp')){const g=Number(inp.value),di=[...document.querySelectorAll('.ul-damage-inp')].find(x=>x.dataset.pid===inp.dataset.pid),d=Number(di?.value||0),expected=Number(inp.dataset.expected);if(!Number.isSafeInteger(g)||!Number.isSafeInteger(d)||g<0||d<0||g+d!==expected)return showToast('Good + damaged must equal expected quantity for '+inp.dataset.name);if(g)good.push({Product_ID:inp.dataset.pid,Name:inp.dataset.name,Qty:g});if(d)damaged.push({Product_ID:inp.dataset.pid,Name:inp.dataset.name,Qty:d});}
+  const unloading={Unloading_ID:genId('UL'),Loading_ID:loadingId,Date:document.getElementById('ul-date').value,Good_Returned:good,Damaged_Returns:damaged,Variance_Notes:document.getElementById('ul-notes').value,Sync_Confirmed:true};
+  await apiPost({action:'createUnloading',unloading});SELECTED_UNLOAD_ID='';showToast('Unloading committed');selectSubTab('previous_unloading');
 }
 
 /* ============================================================================
@@ -3430,13 +2995,13 @@ function renderReportView(el, repKey) {
   let summaryLabel = "Total Value";
 
   if (repKey === "daily_cash_collections" || repKey === "monthly_cash_collections") {
-    const list = (DB.Collections || []).filter(c => c.Method === "Cash" && filterByDate(c.Date));
+    const list = (DB.Collections || []).filter(c => ["Cash","Partial Cash"].includes(c.Method) && filterByDate(c.Date));
     headers = ["Collection ID", "Date", "Invoice ID", "Shop / Customer", "Rep", "Method", "Amount"];
     rows = list.map(c => [esc(c.Collection_ID), esc(c.Date), esc(c.Invoice_ID), esc(c.Customer_Name), esc(c.Rep_ID), esc(c.Method), fmtRs(c.Amount)]);
     summaryVal = list.reduce((s, c) => s + Number(c.Amount || 0), 0);
     summaryLabel = "Total Cash Collected";
   } else if (repKey === "daily_credit_collections" || repKey === "monthly_credit_collections") {
-    const list = (DB.Collections || []).filter(c => c.Notes !== "Direct POS Cash" && c.Notes !== "Direct POS" && filterByDate(c.Date));
+    const list = (DB.Collections || []).filter(c => (c.Collection_Type==="Credit_Settlement" || (!c.Collection_Type && c.Notes==="Credit Settlement")) && filterByDate(c.Date));
     headers = ["Collection ID", "Date", "Invoice ID", "Customer", "Rep", "Method", "Notes", "Collected Amount"];
     rows = list.map(c => [esc(c.Collection_ID), esc(c.Date), esc(c.Invoice_ID), esc(c.Customer_Name), esc(c.Rep_ID), esc(c.Method), esc(c.Notes), fmtRs(c.Amount)]);
     summaryVal = list.reduce((s, c) => s + Number(c.Amount || 0), 0);
@@ -3460,33 +3025,33 @@ function renderReportView(el, repKey) {
     summaryVal = list.length;
     summaryLabel = "Total Unloadings Completed";
   } else if (repKey === "shop_wise_invoice_report") {
-    const invs = (DB.Invoices || []).filter(i => filterByDate(i.Date));
+    const invs = (DB.Invoices || []).filter(i => i.Status!=="Void" && filterByDate(i.Date));
     const map = {};
     invs.forEach(i => {
-      const k = i.Customer_Name || "Walk-in";
-      if (!map[k]) map[k] = { bills: 0, net: 0, paid: 0, due: 0 };
+      const k = i.Customer_ID || "WALK-IN";
+      if (!map[k]) map[k] = { name:i.Customer_Name||"Walk-in",bills: 0, net: 0, paid: 0, due: 0 };
       map[k].bills += 1;
       map[k].net += Number(i.Net_Total || 0);
       map[k].paid += Number(i.Paid_Amount || 0);
       map[k].due += Number(i.Balance_Due || 0);
     });
     headers = ["Shop / Customer", "Total Bills", "Total Billed", "Total Paid", "Pending Credit Due"];
-    rows = Object.entries(map).map(([shop, v]) => [esc(shop), v.bills, fmtRs(v.net), fmtRs(v.paid), fmtRs(v.due)]);
+    rows = Object.entries(map).map(([shop, v]) => [esc(v.name)+" ("+esc(shop)+")", v.bills, fmtRs(v.net), fmtRs(v.paid), fmtRs(v.due)]);
     summaryVal = invs.reduce((s, i) => s + Number(i.Net_Total || 0), 0);
     summaryLabel = "Total Shop Revenue";
   } else if (repKey === "item_wise_invoice_report") {
-    const invs = (DB.Invoices || []).filter(i => filterByDate(i.Date));
+    const invs = (DB.Invoices || []).filter(i => i.Status!=="Void" && filterByDate(i.Date));
     const map = {};
     invs.forEach(i => {
       safeJSON(i.Items_JSON, []).forEach(it => {
-        if (!map[it.Name]) map[it.Name] = { qty: 0, free: 0, rev: 0 };
-        map[it.Name].qty += Number(it.Qty || 0);
-        map[it.Name].free += Number(it.Free_Qty || 0);
-        map[it.Name].rev += Number(it.Total || 0);
+        const key=it.Product_ID||it.Name; if (!map[key]) map[key] = { name:it.Name,qty: 0, free: 0, rev: 0 };
+        map[key].qty += Number(it.Qty || 0);
+        map[key].free += Number(it.Free_Qty || 0);
+        map[key].rev += Number(it.Total || 0);
       });
     });
     headers = ["Product Name", "Sold Qty", "Free Issued Qty", "Total Sales Revenue"];
-    rows = Object.entries(map).map(([name, v]) => [esc(name), v.qty, v.free, fmtRs(v.rev)]);
+    rows = Object.entries(map).map(([name, v]) => [esc(v.name)+" ("+esc(name)+")", v.qty, v.free, fmtRs(v.rev)]);
     summaryVal = Object.values(map).reduce((s, v) => s + v.rev, 0);
     summaryLabel = "Total Item Sales";
   } else if (repKey === "daily_return_report" || repKey === "monthly_return_report") {
@@ -3496,7 +3061,7 @@ function renderReportView(el, repKey) {
     summaryVal = list.reduce((s, r) => s + Number(r.Total_Value || 0), 0);
     summaryLabel = "Total Return Value";
   } else if (repKey === "free_issue_report") {
-    const invs = (DB.Invoices || []).filter(i => filterByDate(i.Date));
+    const invs = (DB.Invoices || []).filter(i => i.Status!=="Void" && filterByDate(i.Date));
     headers = ["Date", "Invoice ID", "Rep", "Shop", "Product", "Free Qty Issued"];
     invs.forEach(i => {
       safeJSON(i.Items_JSON, []).forEach(it => {
@@ -3558,12 +3123,12 @@ function upsertLocal(tab, pk, rec) {
 }
 
 async function deleteEntity(tab, pk, id) {
-  if (!confirm("Are you sure you want to delete this record?")) return;
+  if (!confirm("Disable this record? Historical records will be retained.")) return;
   DB[tab] = (DB[tab] || []).filter(x => String(x[pk]) !== String(id));
   saveLocalDB();
   await apiPost({ action: "deleteRecord", tab, id });
   renderView();
-  showToast("Deleted!");
+  showToast("Record disabled; history preserved");
 }
 
 function filterTable(tableId, query) {
@@ -3575,6 +3140,7 @@ function filterTable(tableId, query) {
 }
 
 function triggerPrint(htmlContent) {
+  if(!canAction("print"))return showToast("Printing permission denied");
   const area = document.getElementById("print-area");
   area.innerHTML = htmlContent;
   area.style.display = "block";
@@ -3586,7 +3152,7 @@ function exportTableCSV(tableId, filename) {
   const rows = Array.from(document.querySelectorAll(`#${tableId} tr`));
   const csv = rows.map(r =>
     Array.from(r.querySelectorAll("th, td"))
-      .map(c => `"${c.innerText.replace(/"/g, '""')}"`)
+      .map(c => {let v=c.innerText;if(/^[\s]*[=+@-]/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`;})
       .join(",")
   ).join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -3594,18 +3160,16 @@ function exportTableCSV(tableId, filename) {
   a.href = URL.createObjectURL(blob);
   a.download = filename;
   a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeModal();
 });
 
-window.addEventListener("DOMContentLoaded", () => {
-  if (CURRENT_USER) {
-    enterApp();
-    if (API_CFG.apiUrl) syncFromBackend();
-  }
-});
+window.addEventListener('unhandledrejection',e=>{if(e.reason instanceof Error){e.preventDefault();console.warn('ERP operation stopped');}});
+window.addEventListener('DOMContentLoaded',()=>{updateConnBadge(false);document.addEventListener('click',e=>{if(WRITE_BUSY&&e.target.closest('button')&&!e.target.closest('#btn-login')){e.preventDefault();e.stopImmediatePropagation();}},true);});
+setInterval(()=>{if(CURRENT_USER&&Date.now()>=SESSION_EXPIRES&&!WRITE_BUSY)handleLogout(true);},30000);
 </script>
 </body>
 </html>
