@@ -23,8 +23,10 @@ jobs:
           mkdir android
           unzip -q ZOREX-Van-POS-V2-CI.zip -d android
           chmod +x android/gradlew
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36.1 build-tools;36.0.0'
       - name: Build and unit test debug APK
         working-directory: android
         run: ./gradlew --no-daemon --no-configuration-cache assembleDebug testDebugUnitTest
