@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZOREX ERP & SFA Distribution Suite</title>
+  <title>ZOREX ERP | Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-app: #F1F5F9;
@@ -445,12 +445,91 @@
       #print-area, #print-area * { visibility: visible; }
       #print-area { position: fixed; left: 0; top: 0; width: 100%; }
     }
+
+/* ZOREX Command Center — presentation only, V2 API contract unchanged */
+:root {
+  --bg-app:#eef2f7;--bg-card:#fff;--sidebar-w:252px;--primary:#087eab;--primary-dark:#07678d;--primary-light:#35b9e5;--primary-soft:#e3f3fa;
+  --primary-grad:linear-gradient(135deg,#07678d,#0992bc);--text-main:#13243a;--text-secondary:#43566b;--text-muted:#62748a;--border:#d9e3ed;--border-soft:#e2e9f1;
+  --radius-lg:16px;--radius-md:10px;--shadow-card:0 2px 5px rgba(20,41,64,.035);--shadow-hover:0 7px 20px rgba(20,41,64,.09);
+  --surface:#f4f7fa;--nav:#101e30;--nav-muted:#a9bdd1;--nav-line:#26384b;--top-bg:rgba(238,242,247,.94);--focus:#0788b4;
+  color-scheme:light;
+}
+html[data-theme=dark]{--bg-app:#0c1522;--bg-card:#142234;--primary:#43bce3;--primary-dark:#78d2ef;--primary-light:#53d1ee;--primary-soft:#153b50;--primary-grad:linear-gradient(135deg,#0879a4,#0b92bb);--text-main:#edf4fb;--text-secondary:#c1d1e1;--text-muted:#9bb0c5;--border:#344961;--border-soft:#293d53;--surface:#192b3f;--top-bg:rgba(12,21,34,.94);--mint-bg:#163c32;--mint-text:#81e2b1;--danger-soft:#45272f;--danger:#ff9b9b;--warning-soft:#4a351a;--shadow-card:none;--shadow-hover:0 6px 20px #0003;--focus:#7bd4f0;color-scheme:dark}
+body{font-family:Inter,'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px;line-height:1.55;}
+button,input,select,textarea{font-family:inherit;}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
+button:disabled{cursor:not-allowed;}
+.sidebar{background:var(--nav);border:0;color:#e5edf6;transition:width .2s,transform .2s;}
+.sidebar-brand{padding:23px 16px 20px;border-bottom:1px solid var(--nav-line);min-height:82px;gap:9px;}
+.sidebar-brand .logo-text{font-size:16px;color:#fff;white-space:nowrap;letter-spacing:-.4px;gap:10px;}
+.sidebar-brand .logo-badge,.brand-icon{background:#0e3148;border:1px solid #2f6079;color:#f4fbff;box-shadow:none;}
+.sidebar-brand .logo-badge span,.brand-icon span{color:#39c5e8;}
+.sidebar-scroll{padding:12px 12px 20px;}
+.nav-section-label{color:#91a8bd;letter-spacing:.09em;font-size:10px;padding:17px 12px 8px;}
+.nav-main-btn{color:#cbd9e8;border-radius:10px;min-height:43px;font-size:13px;font-weight:600;}
+.nav-main-btn:hover{background:#20354b;color:#fff;}
+.nav-main-btn.active{background:#194b62;color:#e5f9ff;box-shadow:none;}
+.nav-item-wrap.is-active::before{background:#48c2ed;left:-12px;top:8px;height:28px;}
+.nav-main-left{gap:12px;}
+.nav-icon{width:19px;height:19px;stroke-width:1.7;}
+.nav-sub-list{border-color:#365068;margin-left:20px;padding-left:10px;}
+.nav-sub-btn{color:#aebfd2;padding:9px 10px;min-height:36px;}
+.nav-sub-btn:hover,.nav-sub-btn.active{background:#213d54;color:#a8e8ff;}
+.sidebar-footer{background:#122439;border-top:1px solid var(--nav-line);padding:14px 12px;}
+.user-meta .uname{color:#f4f8fc;}.user-meta .urole{color:#a9bdd1;}.user-avatar{background:#22556e;border-radius:10px;}
+.sidebar .btn-secondary,.sidebar .mobile-menu-btn,.collapse-nav{background:#20354b;border:1px solid #395268;color:#dceaf5;border-radius:8px;min-height:34px;padding:6px 9px;cursor:pointer;}
+.collapse-nav{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.main-wrap{padding:0 26px 40px;transition:margin-left .2s;min-width:0;}
+.topbar{min-height:82px;padding:15px 0;background:var(--top-bg);backdrop-filter:blur(12px);margin-bottom:20px;border-bottom:1px solid var(--border);gap:12px;}
+.topbar-left{min-width:0;}.topbar-right{justify-content:flex-end;}.page-title{font-size:23px;font-weight:720;letter-spacing:-.6px;}.page-breadcrumb{font-size:11px;font-weight:600;}
+.quick-search{display:flex;align-items:center;justify-content:space-between;gap:9px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);padding:8px 11px;min-height:38px;border-radius:9px;font-size:12px;cursor:pointer;}
+.quick-search kbd{font-family:inherit;font-size:10px;background:var(--surface);border:1px solid var(--border);padding:2px 5px;border-radius:5px;color:var(--text-muted);}
+.ui-icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:9px;min-height:38px;min-width:38px;padding:7px 9px;cursor:pointer;}
+.ui-icon-btn svg,.quick-search svg,.metric-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.status-pill{background:var(--bg-card);box-shadow:none;color:var(--text-secondary);min-height:34px;border-radius:8px;gap:6px;padding:6px 9px;font-size:11px;}.dot{animation:none;flex-shrink:0;}
+.btn{border-radius:9px;min-height:36px;font-weight:650;box-shadow:none;}.btn-sm{min-height:34px;}.btn-xs{min-height:30px;}.btn-primary,.btn-success{box-shadow:none;}.btn-soft{background:var(--primary-soft);color:var(--primary-dark);border-color:var(--border);}.btn-secondary{background:var(--bg-card);border-color:var(--border);color:var(--text-main);}.btn-secondary:hover:not(:disabled),.btn-soft:hover:not(:disabled){background:var(--surface);border-color:var(--primary);}
+.card,.stat-mini,.kpi-card,.entity-card{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);}
+.card{padding:20px;}.card-title{font-size:15px;font-weight:700;letter-spacing:-.1px;}.card-header{margin-bottom:16px;}
+.kpi-grid{gap:14px;}.kpi-card{padding:17px 19px;}.kpi-top{font-weight:650;font-size:12px;}.kpi-val,.stat-num,.funnel-num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum';letter-spacing:-.8px;}.kpi-val{font-size:27px;font-weight:750;}.kpi-foot{font-size:11.5px;line-height:1.5;color:var(--text-muted);}
+.form-control,.filter-pill,.qty-stepper,.veh-card,.pos-item-card{background:var(--bg-card);color:var(--text-main);border-color:var(--border);}.form-control{min-height:39px;border-radius:9px;}.form-group label{font-size:12.5px;color:var(--text-secondary);}.form-control::placeholder{color:var(--text-muted);}.filter-pill.active{background:var(--primary-grad);color:#fff;box-shadow:none;}.filter-pill:hover{border-color:var(--primary);}
+.table-wrap{border-radius:11px;border-color:var(--border);}.table-wrap table{font-variant-numeric:tabular-nums;}th{background:var(--surface);color:var(--text-secondary);font-size:11px;letter-spacing:.035em;padding:12px 14px;}td{border-color:var(--border-soft);padding:12px 14px;font-size:13px;}tbody tr:hover td{background:var(--surface);}
+.entity-card:hover,.veh-card:hover,.pos-item-card:hover{background:var(--surface);border-color:var(--primary);transform:none;}.veh-card.selected{background:var(--primary-soft);border-color:var(--primary);}.qty-stepper button{background:var(--surface);color:var(--text-main);width:32px;height:32px;}.qty-stepper input{background:var(--bg-card);color:var(--text-main);height:32px;}.empty-state .es-ico,.mini-bar,.capacity-meter{background:var(--surface);}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;}.modal-head{position:sticky;top:-26px;z-index:2;background:var(--bg-card);}.thermal-paper{color:#0f172a!important;background:white!important;}.thermal-paper *{color:inherit!important;}
+.logistics-banner,.logistics-banner.teal,.logistics-banner.indigo{background:linear-gradient(135deg,var(--surface),var(--primary-soft));border-color:var(--border);}
+.rank-track{background:var(--surface);}.rank-name{width:auto;min-width:0;}.rank-val-tag{color:var(--text-main);}.rank-fill{background:var(--primary-soft);}.rank-badge-icon{background:var(--primary-grad);}
+.metric-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:var(--primary-soft);color:var(--primary-dark);flex-shrink:0;}
+.v3-dashboard{display:grid;gap:18px;}.v3-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap;}.v3-intro h2{font-size:27px;font-weight:750;line-height:1.2;letter-spacing:-.9px;}.v3-intro p{color:var(--text-muted);font-size:13px;margin-top:5px;}.v3-date{font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;}
+.v3-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}.v3-metric{background:var(--bg-card);border:1px solid var(--border-soft);padding:17px 18px;border-radius:16px;min-width:0;}.v3-metric.primary{background:linear-gradient(135deg,#0d354c,#0d5e77);border-color:#1f6680;color:#fff;}.v3-metric .metric-label{font-weight:620;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text-secondary);}.v3-metric strong{display:block;font-size:clamp(19px,2vw,29px);font-weight:730;letter-spacing:-.7px;font-variant-numeric:tabular-nums;margin:13px 0 6px;overflow-wrap:anywhere;}.v3-metric small{color:var(--text-muted);font-size:11.5px;}.v3-metric.primary .metric-label,.v3-metric.primary small{color:#d5eaf3;}.v3-metric.primary .metric-icon{background:#ffffff19;color:#ccefff;}
+.v3-section-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:stretch;}.v3-dashboard .card{margin:0;min-width:0;}.v3-card-sub{color:var(--text-muted);font-size:11.5px;margin-top:3px;}.v3-chart{height:210px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;align-items:end;padding:8px 0 0;border-bottom:1px solid var(--border-soft);}.v3-bar-col{display:grid;grid-template-rows:22px 1fr 24px;align-items:end;height:100%;text-align:center;min-width:0;}.v3-bar-track{height:100%;display:flex;align-items:flex-end;justify-content:center;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),var(--border-soft) calc(25% - 1px) 25%);}.v3-bar-fill{width:min(50px,62%);min-height:2px;background:linear-gradient(180deg,#42bde2,#087da9);border-radius:6px 6px 0 0;}.v3-bar-value{font-size:10px;color:var(--text-secondary);font-weight:650;overflow:hidden;white-space:nowrap;}.v3-bar-day{font-size:11px;color:var(--text-muted);padding-top:7px;}
+.v3-list{display:grid;gap:14px;}.v3-list-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;}.v3-list-line span:first-child{min-width:0;overflow-wrap:anywhere;}.v3-list-line strong{white-space:nowrap;font-variant-numeric:tabular-nums;}.v3-hbar{height:6px;background:var(--surface);border-radius:99px;margin-top:6px;overflow:hidden;}.v3-hbar i{display:block;height:100%;background:linear-gradient(90deg,#087eab,#43c2d6);border-radius:99px;}
+.v3-ops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}.v3-op{padding:12px;border-radius:10px;background:var(--surface);border:1px solid var(--border-soft);}.v3-op small{display:block;font-size:11px;color:var(--text-muted);}.v3-op strong{display:block;font-size:23px;font-weight:750;font-variant-numeric:tabular-nums;}.v3-op span{font-size:10px;color:var(--text-muted);}.v3-finance{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}.v3-finance div{border-left:2px solid var(--border);padding-left:12px;}.v3-finance strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;}.v3-finance small{color:var(--text-muted);font-size:11px;}.v3-notice{background:var(--surface);border:1px solid var(--border-soft);border-radius:10px;padding:12px;color:var(--text-secondary);font-size:12px;}
+#login-screen{gap:0;padding:0;background:var(--bg-app);display:flex;min-height:100svh;align-items:stretch;}.login-visual{width:49%;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(30px,5vw,88px);color:#eaf7ff;background:radial-gradient(ellipse at 90% 20%,#1d658033,transparent 52%),linear-gradient(155deg,#0c1b2b,#143e57 70%,#0d293d);position:relative;overflow:hidden;}.login-visual h2{font-size:clamp(32px,4vw,61px);font-weight:740;letter-spacing:-2.5px;line-height:1.04;max-width:580px;}.login-visual p{font-size:15px;line-height:1.65;color:#b7d1e0;max-width:450px;margin-top:21px;}.login-visual .login-capabilities{display:grid;gap:11px;margin-top:35px;}.login-capabilities span{padding:13px 16px;background:#ffffff0b;border:1px solid #ffffff21;border-radius:10px;color:#eaf7ff;font-size:13px;max-width:340px;}.login-visual .login-footer{font-size:12px;color:#abc5d5;}.login-form-side{display:flex;flex:1;align-items:center;justify-content:center;padding:32px;min-width:0;}.login-card{max-width:430px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:34px;box-shadow:var(--shadow-card);}.login-card h1{font-size:26px;letter-spacing:-.7px;}.login-card .brand-mark{margin-bottom:28px;}.login-card .form-control{min-height:45px;}.login-card #login-api-box{background:var(--surface)!important;}.login-theme{position:absolute;right:24px;top:24px;z-index:10;}
+.v3-command{width:min(540px,calc(100vw - 28px));max-height:80vh;background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:17px;padding:18px;box-shadow:0 20px 80px #07151e55;margin:auto;}.v3-command::backdrop{background:#07121d99;backdrop-filter:blur(3px);}.v3-command-results{max-height:52vh;overflow:auto;display:grid;gap:5px;margin-top:10px;}.v3-command-item{display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;border-radius:9px;padding:11px;cursor:pointer;color:var(--text-main);text-align:left;}.v3-command-item:hover,.v3-command-item[aria-selected=true]{background:var(--primary-soft);}.v3-command-item small{color:var(--text-muted);font-size:11px;}
+html[data-theme=dark] .badge-green,html[data-theme=dark] .stat-ico.green{background:#173d33;color:#9ce8bd;}html[data-theme=dark] .badge-blue,html[data-theme=dark] .stat-ico.blue{background:#1b4259;color:#a4e5fc;}html[data-theme=dark] .badge-amber,html[data-theme=dark] .stat-ico.amber{background:#4a351a;color:#f8d48d;}html[data-theme=dark] .badge-red{background:#492d37;color:#ffb1b1;}html[data-theme=dark] .badge-purple,html[data-theme=dark] .stat-ico.purple{background:#373251;color:#dcd3ff;}
+html[data-theme=dark] #view-container :is(div,section,span)[style*='background:#F8FAFC'],html[data-theme=dark] #view-container :is(div,section,span)[style*='background:#F1F5F9'],html[data-theme=dark] #view-container :is(div,section,span)[style*='background:#fff'],html[data-theme=dark] #modal-body :is(div,section,span)[style*='background:#F8FAFC']{background:var(--surface)!important;}html[data-theme=dark] #view-container [style*='color:#0F172A']{color:var(--text-main)!important;}
+@media(min-width:821px){html.nav-compact{--sidebar-w:76px;}html.nav-compact .sidebar-brand{padding:16px 12px;flex-wrap:wrap;justify-content:center;}html.nav-compact .sidebar-brand .logo-text>span,html.nav-compact .nav-section-label,html.nav-compact .nav-main-left>span,html.nav-compact .nav-arrow,html.nav-compact .nav-sub-list,html.nav-compact .user-meta,html.nav-compact .sidebar-footer>button{display:none!important;}html.nav-compact .sidebar-scroll{padding:16px 10px;}html.nav-compact .nav-main-btn{justify-content:center;padding:12px;}html.nav-compact .sidebar-footer{justify-content:center;}}
+@media(max-width:1400px){.topbar-right{gap:6px;}.quick-search kbd{display:none;}.v3-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.v3-ops{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:1140px){.main-wrap{padding:0 20px 34px;}.v3-section-grid{grid-template-columns:1fr;}.topbar{position:relative;}.v3-chart{height:190px;}}
+@media(max-width:820px){.collapse-nav{display:none;}.main-wrap{margin-left:0;padding:0 14px 30px;}.topbar{margin-bottom:15px;min-height:0;gap:10px;padding:12px 0;}.topbar-right{justify-content:flex-start;}.mobile-menu-btn{background:var(--bg-card);color:var(--text-main);border-color:var(--border);align-items:center;min-height:38px;}.page-title{font-size:20px;}.v3-intro h2{font-size:24px;}.v3-dashboard{gap:14px;}.v3-metrics{gap:10px;}.v3-metric{padding:13px;}.v3-metric strong{font-size:22px;}.v3-ops{grid-template-columns:repeat(2,minmax(0,1fr));}.v3-finance{grid-template-columns:1fr;}.card{padding:15px;}.entity-grid{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));}.login-visual{display:none;}.login-form-side{padding:22px 14px;}.login-theme{top:10px;right:10px;}.login-card{padding:26px 22px;}.v3-chart{gap:4px;}.v3-bar-value{font-size:9px;}.btn,.quick-search,.ui-icon-btn{min-height:42px;}.topbar-right .status-pill{font-size:10px;}.modal-box{max-height:93svh;padding:20px;}.modal-head{top:-20px;}.thermal-paper{max-width:100%;}}
+@media(max-width:380px){.v3-metrics{grid-template-columns:1fr;}.v3-ops{grid-template-columns:1fr 1fr;}.topbar-quick-links{width:100%;}.v3-bar-value{visibility:hidden;}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important;}}
+@media print{html{color-scheme:light!important;}.thermal-paper{background:white!important;color:#000!important;}.v3-command{display:none!important;}}
+
+@media(min-width:821px){html.nav-compact .sidebar-footer{flex-direction:column;}html.nav-compact .sidebar-footer>button{display:inline-flex!important;}}
+@media(max-width:540px){.v3-metrics{grid-template-columns:1fr 1fr;}.v3-metric strong{font-size:clamp(16px,4.8vw,23px);}.quick-search{flex:1;}.topbar-right{width:100%;}.topbar-right #topbar-quick-links{width:100%;}.topbar-right .status-pill{flex:1;}.v3-intro p{max-width:100%;}.v3-metric .metric-label{font-size:11px;}.metric-icon{width:30px;height:30px;}.v3-chart{height:164px;}.v3-ops{grid-template-columns:1fr 1fr;}}
+
   </style>
 </head>
 <body>
 
   <!-- LOGIN SCREEN -->
   <div id="login-screen">
+    <div class="login-visual">
+      <div class="brand-mark"><div class="brand-icon">Z<span>X</span></div><strong>ZOREX ERP</strong></div>
+      <div><h2>Distribution, in control.</h2><p>Manage warehouse inventory, fleet dispatch, route sales and customer collections in a single secure workspace.</p><div class="login-capabilities"><span>Inventory &amp; Procurement</span><span>Fleet &amp; Van Sales</span><span>Sales &amp; Collections</span></div></div>
+      <span class="login-footer">ZOREX ERP &amp; SFA · Command Center</span>
+    </div>
+    <div class="login-form-side"><div class="login-theme"><button type="button" class="ui-icon-btn" data-theme-toggle onclick="toggleUiTheme()" aria-label="Toggle appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.6A9 9 0 0 1 10.4 3.2 9 9 0 1 0 20.8 13.6Z"/></svg><span class="theme-text">Dark</span></button></div>
     <div class="login-card">
       <div class="brand-mark">
         <div class="brand-icon">Z<span>X</span></div>
@@ -463,14 +542,14 @@
       <p class="sub">Enter your credentials to manage inventory, routes & van sales.</p>
 
       <div class="form-group">
-        <label>Username</label>
+        <label for="login-user">Username</label>
         <div class="input-wrap">
           <span class="input-icon">👤</span>
           <input type="text" id="login-user" class="form-control has-icon" autocomplete="username" placeholder="e.g. admin" onkeydown="if(event.key==='Enter') handleLogin()" />
         </div>
       </div>
       <div class="form-group">
-        <label>Password</label>
+        <label for="login-pass">Password</label>
         <div class="input-wrap">
           <span class="input-icon">🔒</span>
           <input type="password" id="login-pass" class="form-control has-icon" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleLogin()" />
@@ -480,11 +559,11 @@
 
       <button class="btn btn-primary btn-block" id="btn-login" onclick="handleLogin()">Sign In to Dashboard →</button>
 
-      <p style="font-size:12px;color:var(--text-secondary);margin-top:12px">Secure V2 workspace • online connection required</p>
+      <p style="font-size:12px;color:var(--text-secondary);margin-top:12px">Secure workspace · V2 backend · online connection required</p>
 
       <div style="margin-top:18px;padding-top:15px;border-top:1px solid var(--border-soft);">
         <button class="btn btn-secondary btn-sm btn-block" onclick="toggleApiConfigLogin()">
-          ⚙ Google Sheet API URL Settings
+          ⚙ Advanced connection settings
         </button>
         <div id="login-api-box" style="display:none;margin-top:12px;background:#F8FAFC;padding:14px;border-radius:12px;border:1px solid var(--border);">
           <div class="form-group">
@@ -499,6 +578,7 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 
   <!-- MAIN ERP APPLICATION SHELL -->
@@ -509,6 +589,7 @@
           <div class="logo-badge">Z<span>X</span></div>
           <span>ZOREX ERP</span>
         </div>
+        <button type="button" class="collapse-nav" id="nav-collapse" aria-label="Collapse sidebar" aria-expanded="true" onclick="toggleCompactNav()">«</button>
         <button class="btn btn-secondary btn-sm mobile-menu-btn" onclick="toggleSidebar()">✕</button>
       </div>
 
@@ -536,10 +617,12 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button type="button" class="quick-search" onclick="openCommand()" aria-label="Find a module"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Find module</span><kbd>Ctrl K</kbd></button>
+          <button type="button" class="ui-icon-btn" data-theme-toggle onclick="toggleUiTheme()" aria-label="Toggle appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.6A9 9 0 0 1 10.4 3.2 9 9 0 1 0 20.8 13.6Z"/></svg><span class="theme-text">Dark</span></button>
           <div id="topbar-quick-links" class="flex-gap"></div>
           <div class="status-pill" id="conn-badge">
             <span class="dot demo" id="conn-dot"></span>
-            <span id="conn-text">Local Demo DB</span>
+            <span id="conn-text">Not connected</span>
           </div>
           <button class="btn btn-secondary btn-sm" onclick="syncFromBackend()">↻ Sync Data</button>
         </div>
@@ -563,6 +646,7 @@
   <!-- PRINT AREA -->
   <div id="print-area" style="display:none;"></div>
   <div id="toast"></div>
+  <dialog id="command-dialog" class="v3-command" aria-labelledby="command-title"><div class="flex-between"><strong id="command-title">Find a module</strong><button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('command-dialog').close()" aria-label="Close search">Close</button></div><input id="command-input" class="form-control" style="margin-top:14px;width:100%" placeholder="Search permitted modules…" aria-label="Search modules" role="combobox" aria-autocomplete="list" aria-controls="command-results" aria-expanded="true" autocomplete="off"><div id="command-results" class="v3-command-results" role="listbox"></div></dialog>
 
 <script>
 /* ============================================================================
@@ -898,7 +982,7 @@ function renderSidebar() {
     const isExpanded = EXPANDED_MAIN === item.id && visibleChildren.length > 0;
 
     html += `<div class="nav-item-wrap ${isActiveMain ? "is-active" : ""} ${isExpanded ? "expanded" : ""}">
-      <button class="nav-main-btn ${isActiveMain ? "active" : ""}" onclick="onClickMainTab('${item.id}')">
+      <button class="nav-main-btn ${isActiveMain ? "active" : ""}" aria-label="${esc(item.label)}" title="${esc(item.label)}" ${visibleChildren.length?`aria-expanded="${isExpanded}"`:`aria-current="${isActiveMain?'page':'false'}"`} onclick="onClickMainTab('${item.id}')">
         <span class="nav-main-left">${item.icon}<span>${item.label}</span></span>
         ${visibleChildren.length > 0 ? `<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>` : ""}
       </button>`;
@@ -906,7 +990,7 @@ function renderSidebar() {
     if (visibleChildren.length > 0) {
       html += `<div class="nav-sub-list">`;
       visibleChildren.forEach(sub => {
-        html += `<button class="nav-sub-btn ${ACTIVE_SUB === sub.id ? "active" : ""}" onclick="selectSubTab('${sub.id}')">${sub.label}</button>`;
+        html += `<button class="nav-sub-btn ${ACTIVE_SUB === sub.id ? "active" : ""}" aria-current="${ACTIVE_SUB===sub.id?'page':'false'}" onclick="selectSubTab('${sub.id}')">${sub.label}</button>`;
       });
       html += `</div>`;
     }
@@ -1016,206 +1100,71 @@ function renderView(animate = true) {
    ============================================================================ */
 let dashCatPeriod = "all";
 function renderDashboard(el) {
-  const salesAllowed=resolveUserPermissions(CURRENT_USER).isAdmin||canTab("sales_invoice")||canTab("direct_sale_invoice");
-  const invoices = (DB.Invoices || []).filter(x=>x.Status!=="Void");
-  const products = DB.Products || [];
-  const collections = DB.Collections || [];
-  const loadings = DB.Van_Loadings || [];
-
-  const prodCostMap = {};
-  const prodCatMap = {};
-  products.forEach(p => {
-    prodCostMap[p.Product_ID] = Number(p.Cost_Price || 0);
-    prodCatMap[p.Product_ID] = p.Category || "General";
-  });
-
-  let totalSales = 0;
-  let totalCost = 0, missingCost = false;
-  const catSales = {};
-  const custSales = {};
-  const prodSales = {};
-
-  const now = new Date();
-  invoices.forEach(inv => {
-    const net = Number(inv.Net_Total || 0);
-    totalSales += net;
-    if(inv.Cost_Total!==undefined&&inv.Cost_Total!==''&&Number.isFinite(Number(inv.Cost_Total)))totalCost+=Number(inv.Cost_Total);else missingCost=true;
-    const ck=(inv.Customer_Name||"Walk-in")+" ["+(inv.Customer_ID||"WALK-IN")+"]";custSales[ck]=(custSales[ck]||0)+net;
-
-    const invDate = new Date(inv.Date || todayISO());
-    const diffDays = (now - invDate) / (1000 * 3600 * 24);
-    const inCatFilter =
-      dashCatPeriod === "all" ||
-      (dashCatPeriod === "week" && diffDays >= 0 && diffDays <= 7) ||
-      (dashCatPeriod === "month" && diffDays >= 0 && diffDays <= 31);
-
-    safeJSON(inv.Items_JSON, []).forEach(it => {
-      const qty = Number(it.Qty || 0);
-      const freeQty = Number(it.Free_Qty || 0);
-      const lineTotal = Number(it.Total || 0);
-      // Historical cost is read from immutable invoice Cost_Total, not current product prices.
-      const pk=(it.Name||"Product")+" ["+(it.Product_ID||"unknown")+"]";prodSales[pk]=(prodSales[pk]||0)+lineTotal;
-
-      if (inCatFilter) {
-        const cat = prodCatMap[it.Product_ID] || "Other";
-        catSales[cat] = (catSales[cat] || 0) + lineTotal;
-      }
-    });
-  });
-
-  const grossProfit = !salesAllowed||missingCost ? null : totalSales-totalCost;
-  const netProfit = null; // Expenses and complete return adjustments are not recorded by this schema.
-  const marginPct = grossProfit===null ? "N/A" : totalSales>0 ? ((grossProfit/totalSales)*100).toFixed(2)+"%" : "0.00%";
-  const totalCollected = collections.reduce((s, c) => s + Number(c.Amount || 0), 0);
-
-  const catEntries = Object.entries(catSales).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  if (catEntries.length === 0) {
-    catEntries.push(["No category sales", 0]);
+  const admin=!!resolveUserPermissions(CURRENT_USER).isAdmin;
+  const salesAllowed=admin||canTab('sales_invoice')||canTab('direct_sale_invoice');
+  const receiptsAllowed=admin||canTab('show_receipts')||canTab('daily_cash_collections')||canTab('daily_credit_collections')||canTab('monthly_cash_collections')||canTab('monthly_credit_collections');
+  const loadAllowed=admin||canTab('new_loading')||canTab('previous_loading')||canTab('previous_loading_report');
+  const invoices=salesAllowed?(DB.Invoices||[]).filter(x=>x.Status!=='Void'):[];
+  const collections=receiptsAllowed?(DB.Collections||[]):[];
+  const loadings=loadAllowed?(DB.Van_Loadings||[]):[];
+  const products=DB.Products||[];
+  const catsById=Object.fromEntries(products.map(p=>[p.Product_ID,p.Category||'General']));
+  const finite=v=>v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v));
+  const sum=(rows,key)=>rows.reduce((a,b)=>a+(finite(b[key])?Number(b[key]):0),0);
+  const totalSales=sum(invoices,'Net_Total'),totalCollected=sum(collections,'Amount');
+  const hasCosts=invoices.every(i=>finite(i.Cost_Total));
+  const hasBalances=invoices.every(i=>finite(i.Balance_Due));
+  const gross=salesAllowed&&hasCosts?totalSales-sum(invoices,'Cost_Total'):null;
+  const outstanding=salesAllowed&&hasBalances?sum(invoices,'Balance_Due'):null;
+  const loaded=loadings.reduce((a,l)=>a+safeJSON(l.Items_JSON,[]).reduce((n,it)=>n+(finite(it.Qty)?Number(it.Qty):0),0),0);
+  const sold=invoices.reduce((a,i)=>a+safeJSON(i.Items_JSON,[]).reduce((n,it)=>n+(finite(it.Qty)?Number(it.Qty):0),0),0);
+  const settled=invoices.filter(i=>finite(i.Balance_Due)&&Number(i.Balance_Due)===0).length;
+  const today=todayISO(), todayDate=new Date(today+'T00:00:00Z');
+  const dateKey=v=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(String(v||''))?String(v).slice(0,10):'';
+  const days=Array.from({length:7},(_,i)=>{const date=new Date(todayDate);date.setUTCDate(date.getUTCDate()-6+i);return {key:date.toISOString().slice(0,10),day:new Intl.DateTimeFormat('en',{weekday:'short',timeZone:'UTC'}).format(date),total:0};});
+  const daily=new Map(days.map(d=>[d.key,d]));
+  const customerTotals=new Map(),productTotals=new Map(),categoryTotals=new Map();
+  const bump=(map,key,v)=>map.set(key,(map.get(key)||0)+v);
+  const cutoff=new Date(todayDate);cutoff.setUTCDate(cutoff.getUTCDate()-(dashCatPeriod==='week'?6:30));
+  const cutoffKey=cutoff.toISOString().slice(0,10);
+  for(const inv of invoices){
+    const key=dateKey(inv.Date);const value=finite(inv.Net_Total)?Number(inv.Net_Total):0;
+    if(daily.has(key))daily.get(key).total+=value;
+    bump(customerTotals,(inv.Customer_Name||'Walk-in')+' ['+(inv.Customer_ID||'WALK-IN')+']',value);
+    const include=dashCatPeriod==='all'||(key&&key>=cutoffKey&&key<=today);
+    for(const it of safeJSON(inv.Items_JSON,[])){
+      if(!finite(it.Total))continue;
+      const line=Number(it.Total);bump(productTotals,(it.Name||'Product')+' ['+(it.Product_ID||'unknown')+']',line);
+      if(include)bump(categoryTotals,catsById[it.Product_ID]||'Other',line);
+    }
   }
-  const maxCatVal = Math.max(...catEntries.map(c => c[1]), 1);
-  const arcColors = ["#0EA5E9", "#38BDF8", "#2DD4BF", "#10B981"];
-  const radii = [74, 60, 46, 32];
-
-  let arcsSvg = "";
-  catEntries.forEach(([catName, val], idx) => {
-    const r = radii[idx];
-    const circ = 2 * Math.PI * r;
-    const pct = Math.min(0.78, Math.max(0, (val / maxCatVal) * 0.78));
-    const dash = (circ * pct).toFixed(1);
-    arcsSvg += `
-      <circle cx="105" cy="100" r="${r}" fill="none" stroke="#F1F5F9" stroke-width="8" stroke-linecap="round"
-        stroke-dasharray="${(circ * 0.75).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(135 105 100)"/>
-      <circle cx="105" cy="100" r="${r}" fill="none" stroke="${arcColors[idx]}" stroke-width="8" stroke-linecap="round"
-        stroke-dasharray="${dash} ${circ.toFixed(1)}" transform="rotate(135 105 100)">
-        <title>${esc(catName)}: ${fmtRs(val)}</title>
-      </circle>`;
-  });
-
-  const loadedCount = loadings.reduce((s, l) => s + safeJSON(l.Items_JSON, []).reduce((a, b) => a + Number(b.Qty || 0), 0), 0);
-  const soldUnits = invoices.reduce((s, i) => s + safeJSON(i.Items_JSON, []).reduce((a, b) => a + Number(b.Qty || 0), 0), 0);
-  const funnelStages = [
-    { label: "Loaded Units", val: loadedCount },
-    { label: "Invoices", val: invoices.length },
-    { label: "Units Sold", val: soldUnits },
-    { label: "Collections", val: collections.length },
-    { label: "Settled", val: invoices.filter(i => Number(i.Balance_Due || 0) === 0).length }
-  ];
-
-  const topCust = Object.entries(custSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const maxCust = Math.max(...topCust.map(x => x[1]), 1);
-  const topProd = Object.entries(prodSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const maxProd = Math.max(...topProd.map(x => x[1]), 1);
-
-  el.innerHTML = `
-    ${resolveUserPermissions(CURRENT_USER).isAdmin?"":`<div class="card" style="padding:12px;margin-bottom:12px">Dashboard limited to your authorized records; not company-wide totals.</div>`}
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-top"><span>Net Profit (not tracked)</span><span class="kpi-badge-ico">📈</span></div>
-        <div class="kpi-val">${netProfit===null?"N/A":fmtRs(netProfit)}</div>
-        <div class="kpi-foot"><span>Expenses not tracked</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-top"><span>Total Gross Profit</span><span class="kpi-badge-ico">💰</span></div>
-        <div class="kpi-val">${grossProfit===null?"N/A":fmtRs(grossProfit)}</div>
-        <div class="kpi-foot"><span>Collected: ${fmtRs(totalCollected)}</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-top"><span>Total Sales</span><span class="kpi-badge-ico">🧾</span></div>
-        <div class="kpi-val">${salesAllowed?fmtRs(totalSales):"Restricted"}</div>
-        <div class="kpi-foot"><span>${invoices.length} Total Invoices</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-top"><span>Gross Profit Margin</span><span class="kpi-badge-ico">🎯</span></div>
-        <div class="kpi-val">${marginPct}</div>
-        <div class="kpi-foot"><span>Based on recorded invoice costs</span></div>
-      </div>
-    </div>
-
-    <div class="dash-mid-grid">
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-header">
-          <div class="card-title">◔ Sales by Item Category</div>
-          <select class="form-control" style="width:auto;padding:5px 10px;font-size:12px;" onchange="dashCatPeriod=this.value;renderView();">
-            <option value="all" ${dashCatPeriod === "all" ? "selected" : ""}>All Time</option>
-            <option value="month" ${dashCatPeriod === "month" ? "selected" : ""}>Last 31 Days</option>
-            <option value="week" ${dashCatPeriod === "week" ? "selected" : ""}>Last 7 Days</option>
-          </select>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:center;">
-          <svg width="210" height="175" viewBox="0 0 210 175">${arcsSvg}</svg>
-          <div class="grid-2" style="width:100%;margin-top:6px;gap:8px 18px;padding:0 10px;">
-            ${catEntries.map(([name, val], i) => `
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
-                <span style="display:flex;align-items:center;gap:6px;color:var(--text-secondary);font-weight:600;">
-                  <span style="width:10px;height:3.5px;border-radius:2px;background:${arcColors[i]};"></span>${esc(name)}
-                </span>
-                <span style="font-weight:800;">Rs.${Math.round(val).toLocaleString()}</span>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-header">
-          <div class="card-title">▽ Van Sales & Collection Counts</div>
-          <span class="badge badge-blue">Last confirmed data</span>
-        </div>
-        <div class="funnel-wrap">
-          ${funnelStages.map(st => `
-            <div class="funnel-col">
-              <div class="funnel-lbl">${st.label}</div>
-              <div class="funnel-num">${st.val}</div>
-              <div class="funnel-pct">Count</div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-    </div>
-
-    <div class="dash-bot-grid">
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-header">
-          <div class="card-title">▤ Top 5 Customers</div>
-          <span style="font-size:12px;color:var(--text-muted);font-weight:600;">By Revenue</span>
-        </div>
-        ${topCust.length === 0 ? `<div class="empty-state" style="padding:20px;"><p style="margin:0;">No customer sales recorded yet.</p></div>` : topCust.map(([name, val], idx) => {
-          const w = Math.max(0, Math.round((val / maxCust) * 100));
-          return `
-            <div class="rank-row">
-              <div class="rank-num">${idx + 1}</div>
-              <div class="rank-name" title="${esc(name)}">${esc(name)}</div>
-              <div class="rank-track">
-                <div class="rank-fill" style="width:${w}%;"></div>
-                <span class="rank-val-tag">• ${fmtRs(val)}</span>
-                <span class="rank-badge-icon">${esc(name[0] || "C")}</span>
-              </div>
-            </div>`;
-        }).join("")}
-      </div>
-
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-header">
-          <div class="card-title">▤ Top 5 Products</div>
-          <span style="font-size:12px;color:var(--text-muted);font-weight:600;">By Sales Value</span>
-        </div>
-        ${topProd.length === 0 ? `<div class="empty-state" style="padding:20px;"><p style="margin:0;">No product sales recorded yet.</p></div>` : topProd.map(([name, val], idx) => {
-          const w = Math.max(0, Math.round((val / maxProd) * 100));
-          return `
-            <div class="rank-row">
-              <div class="rank-num">${idx + 1}</div>
-              <div class="rank-name" title="${esc(name)}">${esc(name)}</div>
-              <div class="rank-track">
-                <div class="rank-fill" style="width:${w}%;"></div>
-                <span class="rank-val-tag">• ${fmtRs(val)}</span>
-                <span class="rank-badge-icon">${idx + 1}</span>
-              </div>
-            </div>`;
-        }).join("")}
-      </div>
-    </div>
-  `;
+  const top=(m,n)=>[...m.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n);
+  const compact=n=>new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(n);
+  const icon=(name)=>({sales:'<path d="M3 18 9 12l4 4 8-9M15 7h6v6"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15 15h3"/>',credit:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',truck:'<path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>'}[name]||'');
+  const metric=(label,value,sub,symbol,primary=false)=>`<article class="v3-metric ${primary?'primary':''}"><div class="metric-label">${label}<span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${icon(symbol)}</svg></span></div><strong>${esc(value)}</strong><small>${esc(sub)}</small></article>`;
+  const bars=(items,empty)=>{if(!items.length)return `<div class="empty-state" style="padding:23px 8px"><p>${esc(empty)}</p></div>`;const max=Math.max(...items.map(x=>x[1]),1);return `<div class="v3-list">${items.map(([label,val])=>`<div><div class="v3-list-line"><span title="${esc(label)}">${esc(label)}</span><strong>${fmtRs(val)}</strong></div><div class="v3-hbar" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,val/max*100))}%"></i></div></div>`).join('')}</div>`;};
+  const maxDaily=Math.max(1,...days.map(d=>d.total));
+  const dayChart=salesAllowed?`<div class="v3-chart" aria-label="Sales for last seven calendar days">${days.map(d=>`<div class="v3-bar-col" aria-label="${d.key}: ${fmtRs(d.total)}"><span class="v3-bar-value" title="${fmtRs(d.total)}">${compact(d.total)}</span><div class="v3-bar-track"><div class="v3-bar-fill" style="height:${Math.max(0,Math.min(100,d.total/maxDaily*100))}%" title="${fmtRs(d.total)}"></div></div><span class="v3-bar-day">${d.day}</span></div>`).join('')}</div>`:`<div class="empty-state"><p>Sales data is not available for your role.</p></div>`;
+  const ops=[['Loaded units',loadAllowed?loaded:'Restricted'],['Invoices',salesAllowed?invoices.length:'Restricted'],['Units sold',salesAllowed?sold:'Restricted'],['Collections',receiptsAllowed?collections.length:'Restricted'],['Settled invoices',salesAllowed?settled:'Restricted']];
+  el.innerHTML=`<div class="v3-dashboard">
+    <section class="v3-intro"><div><h2>Business overview</h2><p>Sales, collections and fleet operations from your confirmed records.</p></div><span class="v3-date">${esc(new Intl.DateTimeFormat('en-LK',{dateStyle:'full',timeZone:'Asia/Colombo'}).format(new Date()))}</span></section>
+    ${admin?'':'<div class="v3-notice">This dashboard is limited to your authorized records.</div>'}
+    <section class="v3-metrics" aria-label="Key metrics">
+      ${metric('Total sales',salesAllowed?fmtRs(totalSales):'Restricted',salesAllowed?invoices.length+' recorded invoices · all time':'Permission required','sales',true)}
+      ${metric('Collections',receiptsAllowed?fmtRs(totalCollected):'Restricted',receiptsAllowed?collections.length+' receipts · all time':'Permission required','wallet')}
+      ${metric('Outstanding credit',!salesAllowed?'Restricted':outstanding===null?'N/A':fmtRs(outstanding),!salesAllowed?'Permission required':outstanding===null?'Some invoice balances are missing':'Recorded invoice balances','credit')}
+      ${metric('Loaded units',loadAllowed?String(loaded.toLocaleString('en-LK')):'Restricted',loadAllowed?loadings.length+' loading records · all time':'Permission required','truck')}
+    </section>
+    <section class="v3-section-grid">
+      <article class="card"><div class="card-header"><div><div class="card-title">Sales performance</div><p class="v3-card-sub">Last 7 calendar days · LKR</p></div>${salesAllowed?`<span class="badge badge-blue">${fmtRs(days.reduce((a,d)=>a+d.total,0))}</span>`:''}</div>${dayChart}</article>
+      <article class="card"><div class="card-header"><div><div class="card-title">Sales by category</div><p class="v3-card-sub">Recorded line totals</p></div><select class="form-control" aria-label="Category date range" style="width:auto;min-height:34px" onchange="dashCatPeriod=this.value;renderView(false)"><option value="all" ${dashCatPeriod==='all'?'selected':''}>All time</option><option value="week" ${dashCatPeriod==='week'?'selected':''}>Last 7 days</option><option value="month" ${dashCatPeriod==='month'?'selected':''}>Last 31 days</option></select></div>${bars(top(categoryTotals,5),salesAllowed?'No positive line totals for the selected period.':'Sales data is not available for your role.')}</article>
+    </section>
+    <article class="card"><div class="card-header"><div><div class="card-title">Van sales &amp; collection activity</div><p class="v3-card-sub">Independent recorded counts · all time</p></div></div><div class="v3-ops">${ops.map(([label,value])=>`<div class="v3-op"><small>${label}</small><strong style="font-size:${typeof value==='string'?14:23}px">${esc(String(value))}</strong><span>${typeof value==='string'?'Permission required':'Count'}</span></div>`).join('')}</div></article>
+    <section class="v3-section-grid"><article class="card"><div class="card-header"><div><div class="card-title">Top customers</div><p class="v3-card-sub">By recorded invoice revenue</p></div></div>${bars(top(customerTotals,5),'No positive customer sales recorded.')}</article><article class="card"><div class="card-header"><div><div class="card-title">Top products</div><p class="v3-card-sub">By recorded line value</p></div></div>${bars(top(productTotals,5),'No positive product line totals recorded.')}</article></section>
+    <article class="card"><div class="card-header"><div><div class="card-title">Profitability</div><p class="v3-card-sub">Only available when the source records contain costs.</p></div></div><div class="v3-finance"><div><small>Gross profit</small><strong>${gross===null?'N/A':fmtRs(gross)}</strong></div><div><small>Gross margin</small><strong>${gross===null?'N/A':totalSales>0?(gross/totalSales*100).toFixed(2)+'%':'0.00%'}</strong></div><div><small>Net profit · expenses not tracked</small><strong>N/A</strong></div></div></article>
+  </div>`;
 }
+
 
 /* ============================================================================
    7. EXTERNAL PARTY
@@ -3170,6 +3119,37 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener('unhandledrejection',e=>{if(e.reason instanceof Error){e.preventDefault();console.warn('ERP operation stopped');}});
 window.addEventListener('DOMContentLoaded',()=>{updateConnBadge(false);document.addEventListener('click',e=>{if(WRITE_BUSY&&e.target.closest('button')&&!e.target.closest('#btn-login')){e.preventDefault();e.stopImmediatePropagation();}},true);});
 setInterval(()=>{if(CURRENT_USER&&Date.now()>=SESSION_EXPIRES&&!WRITE_BUSY)handleLogout(true);},30000);
+
+/* Presentation enhancements only. Module visibility uses existing V2 permissions. */
+function uiTheme(mode){
+  const next=mode==='dark'?'dark':'light';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('zorex_erp_theme',next);}catch(_){}
+  for(const b of document.querySelectorAll('[data-theme-toggle]')){b.setAttribute('aria-pressed',String(next==='dark'));b.title=next==='dark'?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',b.title);b.querySelector('.theme-text')?.replaceChildren(next==='dark'?'Light':'Dark');}
+}
+function toggleUiTheme(){uiTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');}
+function toggleCompactNav(force){const root=document.documentElement;const compact=typeof force==='boolean'?force:!root.classList.contains('nav-compact');root.classList.toggle('nav-compact',compact);const button=document.getElementById('nav-collapse');if(button){button.setAttribute('aria-expanded',String(!compact));button.setAttribute('aria-label',compact?'Expand sidebar':'Collapse sidebar');button.textContent=compact?'»':'«';}}
+let commandMatches=[],commandIndex=0;
+function renderCommand(){
+  const input=document.getElementById('command-input'),list=document.getElementById('command-results');
+  const query=input.value.trim().toLowerCase();
+  commandMatches=NAV_TREE.flatMap(m=>m.children.length?m.children.map(t=>({...t,section:m.label})):[{id:m.id,label:m.label,section:'Workspace'}]).filter(t=>canTab(t.id)&&`${t.label} ${t.section}`.toLowerCase().includes(query));
+  commandIndex=Math.min(commandIndex,Math.max(0,commandMatches.length-1));
+  list.innerHTML=commandMatches.length?commandMatches.map((t,i)=>`<button type="button" class="v3-command-item" id="command-${i}" role="option" aria-selected="${i===commandIndex}" onclick="chooseCommand(${i})"><span>${esc(t.label)}</span><small>${esc(t.section)}</small></button>`).join(''):'<div class="empty-state"><p>No permitted modules match your search.</p></div>';
+  if(commandMatches.length)input.setAttribute('aria-activedescendant',`command-${commandIndex}`);else input.removeAttribute('aria-activedescendant');
+}
+function openCommand(){if(!CURRENT_USER||WRITE_BUSY)return;const dlg=document.getElementById('command-dialog'),input=document.getElementById('command-input');if(dlg.open)return;commandIndex=0;input.value='';renderCommand();dlg.showModal();input.focus();}
+function chooseCommand(index){const match=commandMatches[index];if(!match||!canTab(match.id)||WRITE_BUSY)return;document.getElementById('command-dialog').close();selectSubTab(match.id);}
+function initV3Controls(){
+  let saved='light';try{saved=localStorage.getItem('zorex_erp_theme')||'light';}catch(_){}uiTheme(saved);
+  const nav=document.getElementById('sidebar-nav');nav.addEventListener('click',e=>{if(document.documentElement.classList.contains('nav-compact')&&e.target.closest('.nav-main-btn')&&window.innerWidth>820)toggleCompactNav(false);},true);
+  const input=document.getElementById('command-input');input.addEventListener('input',()=>{commandIndex=0;renderCommand();});input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();commandIndex=Math.max(0,Math.min(commandMatches.length-1,commandIndex+(e.key==='ArrowDown'?1:-1)));renderCommand();document.getElementById(`command-${commandIndex}`)?.scrollIntoView({block:'nearest'});}else if(e.key==='Enter'){e.preventDefault();chooseCommand(commandIndex);}});
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&CURRENT_USER&&!WRITE_BUSY){e.preventDefault();openCommand();}});
+  const dlg=document.getElementById('command-dialog');dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();}});
+  document.getElementById('conn-badge').setAttribute('aria-live','polite');document.getElementById('toast').setAttribute('role','status');document.getElementById('toast').setAttribute('aria-live','polite');
+}
+window.addEventListener('DOMContentLoaded',initV3Controls);
+
 </script>
 </body>
 </html>
